@@ -1,0 +1,3 @@
+#!/usr/bin/bash
+# Spirit OS Welcome: first steps, apps to install, quick settings.
+exec /usr/bin/python3 -I /usr/lib/spirit-os/welcome/main.py "$@"

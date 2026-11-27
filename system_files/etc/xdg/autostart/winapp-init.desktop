@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Prepare Windows environment
+Comment=Creates the C: drive on first login so the first .exe opens quickly
+Exec=winapp init
+NoDisplay=true
+Terminal=false
+X-KDE-autostart-phase=2

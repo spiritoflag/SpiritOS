@@ -1,0 +1,5 @@
+# Scripts and configs run on Linux; never convert to CRLF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

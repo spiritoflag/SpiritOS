@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Windows-style drives. C: is the Windows environment; every other mounted disk
+# gets D:, E:, ... and keeps its letter. The same letters are used by Windows
+# programs and by the "This PC" folder. Linux itself stays reachable as Z:.
+#
+#   spirit-drives           update the letters once
+#   spirit-drives --watch   keep them up to date (user service)
+set -euo pipefail
+
+if [[ ${1:-} == --watch ]]; then
+    { echo start; findmnt --poll --noheadings --output ACTION; } | while read -r _; do
+        # Changes come in bursts: wait for one quiet second.
+        while read -r -t 1 _; do :; done
+        "$0" || true
+    done
+    exit 1   # findmnt stopped: let systemd start us again
+fi
+
+apps_dir="${XDG_DATA_HOME:-$HOME/.local/share}/winapps"
+prefix="$apps_dir/default"
+dos="$prefix/dosdevices"
+table="$apps_dir/drive-letters"
+pc="$HOME/This PC"
+user="$(id -un)"
+
+# Disks the user sees: removable media, Bazzite's automatically mounted internal
+# disks, and anything under /mnt. (Paths are compared as text and never opened:
+# a network disk that went away would hang this script.)
+is_disk() {
+    case "$1" in
+        "/run/media/$user/"* | /run/media/system/* | /var/mnt/* | /mnt/*) ;;
+        *) return 1 ;;
+    esac
+}
+
+[[ -d $dos ]] || exit 0
+exec 9>"$apps_dir/.drives.lock"
+flock 9
+touch "$table"
+mkdir -p "$pc"
+
+declare -A want=()     # link -> where it points
+declare -A taken=()    # letters of drives the user made in Wine settings
+for link in "$dos"/[d-y]:; do
+    if [[ -L $link ]] && ! is_disk "$(readlink "$link")"; then
+        l="${link%:}"
+        taken[${l##*/}]=1
+    fi
+done
+
+in_table() { grep -q "^$1"$'\t' "$table"; }
+
+# Besides d: (a folder) Wine has d:: (the disk device behind it), and gives those
+# out itself, for example to a CD drive. Such a letter belongs to that device.
+# We make x:: for our letters, so that Wine sees the disk already has one.
+is_free() { # <letter> <device>
+    [[ -z ${taken[$1]:-} && -z ${want["$dos/$1:"]:-} ]] || return 1
+    [[ -L $dos/$1:: ]] || return 0
+    [[ -n $2 && "$dos/$1::" -ef $2 ]] && return 0
+    in_table "$1" && [[ "$(readlink "$dos/$1::")" != /dev/sr* ]]
+}
+
+# Sets $letter for <disk id> <device>, remembered across reboots.
+assign_letter() {
+    local id=$1 dev=$2
+    letter="$(ID=$id awk -F'\t' '$2 == ENVIRON["ID"] { print $1; exit }' "$table")"
+    if [[ -n $letter ]]; then is_free "$letter" "$dev"; return; fi
+    for letter in {d..y}; do   # Wine already gave this disk a letter
+        if [[ -b $dev && "$dos/$letter::" -ef $dev ]] && is_free "$letter" "$dev" && ! in_table "$letter"; then
+            # Discs come and go in the same drive: the letter is the drive's.
+            [[ $dev == /dev/sr* ]] || printf '%s\t%s\n' "$letter" "$id" >>"$table"
+            return
+        fi
+    done
+    for letter in {d..y}; do
+        if is_free "$letter" "$dev" && ! in_table "$letter"; then
+            printf '%s\t%s\n' "$letter" "$id" >>"$table"
+            return
+        fi
+    done
+    # All letters given out: take the oldest one whose disk is not connected.
+    # shellcheck disable=SC2013  # one letter per line
+    for letter in $(cut -f1 "$table"); do
+        if is_free "$letter" "$dev" && [[ ! -L $dos/$letter: ]]; then
+            sed -i "/^$letter"$'\t'"/d" "$table"
+            printf '%s\t%s\n' "$letter" "$id" >>"$table"
+            return
+        fi
+    done
+    return 1
+}
+
+# Labels come from the disk and are untrusted: parsed as JSON, control
+# characters dropped, length limited.
+while IFS=$'\x1f' read -r target source uuid label; do
+    is_disk "$target" || continue
+    source="${source%%\[*}"   # btrfs adds [/subvolume]
+    # A cloned disk or a second mount of the same one gets a letter by its folder.
+    assign_letter "${uuid:-$target}" "$source" || assign_letter "$target" "" || continue
+    want["$dos/$letter:"]=$target
+    if [[ -b $source ]]; then want["$dos/$letter::"]=$source; fi
+    name="${label:-${target##*/}}"
+    name="${name:0:60}"
+    want["$pc/${name//\//-} (${letter^^}:)"]=$target
+done < <(findmnt --json --list --real -o TARGET,SOURCE,UUID,LABEL | jq -r '
+    .filesystems[]
+    | [.target, .source // "", .uuid // "", .label // ""]
+    | map(gsub("[\\x00-\\x1f\\x7f]"; ""))
+    | join("\u001f")')
+want["$pc/Local Disk (C:)"]=$prefix/drive_c
+
+# Drop links of disks that are gone; leave everything else as it is.
+for link in "$dos"/[d-y]: "$dos"/[d-y]:: "$pc"/*\ \(?:\); do
+    [[ -L $link && -z ${want[$link]:-} ]] || continue
+    l="${link##*/}"
+    case "$link" in
+        "$pc"/*) ;;
+        # Keep devices that are there and were linked by Wine, not by us.
+        *::) if [[ -e $link ]] && { ! in_table "${l%::}" || [[ "$(readlink "$link")" == /dev/sr* ]]; }; then continue; fi ;;
+        *) is_disk "$(readlink "$link")" || continue ;;
+    esac
+    rm -f -- "$link"
+done
+for link in "${!want[@]}"; do
+    [[ "$(readlink "$link")" == "${want[$link]}" ]] || ln -sfn -- "${want[$link]}" "$link" || true
+done
+printf '[Desktop Entry]\nIcon=computer\n' >"$pc/.directory"
+printf '[Desktop Entry]\nIcon=drive-harddisk\n' >"$prefix/drive_c/.directory"

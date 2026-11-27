@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Service
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;
+Actions=game;isolated;
+X-KDE-Priority=TopLevel
+
+[Desktop Action game]
+Name=Run as game (Proton)
+Icon=input-gaming
+Exec=winapp game %f
+
+[Desktop Action isolated]
+Name=Install on its own C: drive
+Icon=drive-harddisk
+Exec=winapp install --isolated %f

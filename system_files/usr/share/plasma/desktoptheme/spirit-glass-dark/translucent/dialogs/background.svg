@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<defs><style type="text/css" id="current-color-scheme">
+.ColorScheme-Background { color:#f3f6fb; }
+.ColorScheme-Text { color:#1b1b1f; }
+.ColorScheme-ButtonFocus { color:#0a6cff; }
+.ColorScheme-ButtonBackground { color:#fbfcfe; }
+</style></defs>
+<g id="topleft"><path d="M12 12 L0.0 12 A12.0 12.0 0 0 1 12 0.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M12 12 L0.0 12 A12.0 12.0 0 0 1 12 0.0 Z M12 12 L1 12 A11 11 0 0 1 12 1 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.55"/></g>
+<g id="top"><rect x="12" y="0" width="24" height="12" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="12" y="0" width="24" height="1" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.55"/></g>
+<g id="topright"><path d="M36 12 L48.0 12 A12.0 12.0 0 0 0 36 0.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M36 12 L48.0 12 A12.0 12.0 0 0 0 36 0.0 Z M36 12 L47 12 A11 11 0 0 0 36 1 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.55"/></g>
+<g id="left"><rect x="0" y="12" width="12" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="0" y="12" width="1" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.55"/></g>
+<g id="center"><rect x="12" y="12" width="24" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/></g>
+<g id="right"><rect x="36" y="12" width="12" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="47" y="12" width="1" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.55"/></g>
+<g id="bottomleft"><path d="M12 36 L0.0 36 A12.0 12.0 0 0 0 12 48.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M12 36 L0.0 36 A12.0 12.0 0 0 0 12 48.0 Z M12 36 L1 36 A11 11 0 0 0 12 47 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.55"/></g>
+<g id="bottom"><rect x="12" y="36" width="24" height="12" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="12" y="47" width="24" height="1" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.55"/></g>
+<g id="bottomright"><path d="M36 36 L48.0 36 A12.0 12.0 0 0 1 36 48.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M36 36 L48.0 36 A12.0 12.0 0 0 1 36 48.0 Z M36 36 L47 36 A11 11 0 0 1 36 47 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.55"/></g>
+<g id="mask-topleft"><path d="M112 12 L100.0 12 A12.0 12.0 0 0 1 112 0.0 Z" fill="#000"/></g>
+<g id="mask-top"><rect x="112" y="0" width="24" height="12" fill="#000"/></g>
+<g id="mask-topright"><path d="M136 12 L148.0 12 A12.0 12.0 0 0 0 136 0.0 Z" fill="#000"/></g>
+<g id="mask-left"><rect x="100" y="12" width="12" height="24" fill="#000"/></g>
+<g id="mask-center"><rect x="112" y="12" width="24" height="24" fill="#000"/></g>
+<g id="mask-right"><rect x="136" y="12" width="12" height="24" fill="#000"/></g>
+<g id="mask-bottomleft"><path d="M112 36 L100.0 36 A12.0 12.0 0 0 0 112 48.0 Z" fill="#000"/></g>
+<g id="mask-bottom"><rect x="112" y="36" width="24" height="12" fill="#000"/></g>
+<g id="mask-bottomright"><path d="M136 36 L148.0 36 A12.0 12.0 0 0 1 136 48.0 Z" fill="#000"/></g>
+<rect id="hint-top-margin" x="0" y="120" width="4" height="8" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-bottom-margin" x="20" y="120" width="4" height="8" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-left-margin" x="40" y="120" width="8" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-right-margin" x="60" y="120" width="8" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-stretch-borders" x="390" y="390" width="4" height="4" fill-opacity="0"/>
+</svg>

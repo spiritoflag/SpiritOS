@@ -1,0 +1,11 @@
+[Unit]
+Description=Look daily for a new Bazzite to build Spirit OS on
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+OnBootSec=20min
+Persistent=true
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

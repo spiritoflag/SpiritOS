@@ -1,0 +1,274 @@
+"""Disks and partitions for Setup. Every change is checked against the disk as it
+is now, so that a list that went stale can never hit the wrong place."""
+import json
+import os
+import pathlib
+import re
+import subprocess
+import uuid
+
+MIN_INSTALL = 64 * 10**9
+MIB = 1 << 20
+ESP = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+
+
+def run(*cmd, input=None):
+    print("+", *cmd, flush=True)
+    return subprocess.run(cmd, input=input, check=True, text=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
+
+
+def size(b):
+    return f"{b / 2**30:.1f} GB" if b < 2**40 else f"{b / 2**40:.2f} TB"
+
+
+def _lsblk(path=None):
+    cmd = ["lsblk", "-J", "-b", "-o",
+           "NAME,PATH,SIZE,MODEL,TYPE,RO,TRAN,FSTYPE,LABEL,PARTTYPE,PARTTYPENAME,PARTLABEL,PARTN,PTTYPE,MOUNTPOINTS,LOG-SEC"]
+    out = subprocess.run(cmd + ([path] if path else []), capture_output=True, text=True).stdout
+    devices = json.loads(out or "{}").get("blockdevices", [])
+    for dev in devices:
+        for c in dev.get("children", []):  # from the kernel: udev may lag behind
+            try:
+                c["partn"] = int(pathlib.Path("/sys/class/block", c["name"], "partition").read_text())
+            except (OSError, ValueError):
+                c["partn"] = None
+    return devices
+
+
+NAMES = {"vfat": "FAT32", "exfat": "exFAT", "ext4": "ext4", "btrfs": "Btrfs", "crypto_LUKS": "LUKS"}
+
+
+def _is_media(dev):
+    return ((dev.get("label") or "").startswith("SPIRIT_")
+            or any(m and m.startswith("/run/initramfs") for m in dev.get("mountpoints") or [])
+            or any(_is_media(c) for c in dev.get("children", [])))
+
+
+def _extents(path):
+    """[(number or None for free space, start, size)] in bytes; None without a table."""
+    r = subprocess.run(["parted", "-m", "-s", path, "unit", "B", "print", "free"], capture_output=True, text=True,
+                       stdin=subprocess.DEVNULL)
+    if r.returncode != 0:
+        return None
+    out = []
+    for line in r.stdout.splitlines():
+        f = line.rstrip(";").split(":")
+        if len(f) >= 4 and f[0].isdigit() and f[1].endswith("B"):
+            start, length = int(f[1][:-1]), int(f[3][:-1])
+            out.append((None if f[4:5] == ["free"] else int(f[0]), start, length))
+    return out
+
+
+def rows():
+    """Everything the list shows, in order: disk, its partitions and free space."""
+    out, n = [], 0
+    for d in _lsblk():
+        if d["type"] != "disk" or d["name"].startswith(("zram", "loop", "sr", "fd", "ram", "nbd")) or d["ro"]:
+            continue
+        if not d["size"] or _is_media(d):
+            continue
+        ext = _extents(d["path"])
+        gpt = ext is not None and d.get("pttype") == "gpt"
+        model = (d.get("model") or "").strip()
+        base = {"disk": d["path"], "diskName": f"Disk {n}", "model": model}
+        out.append({**base, "kind": "disk", "start": 0, "bytes": d["size"], "name": f"Disk {n}" + (f"  –  {model}" if model else ""),
+                    "type": "USB" if d.get("tran") == "usb" else d["path"], "number": 0, "label": "",
+                    "install": d["size"] >= MIN_INSTALL, "delete": False, "format": False, "create": False})
+        kids = {c.get("partn"): c for c in d.get("children", []) if c.get("type") == "part"}
+        if ext is None:
+            out.append({**base, "kind": "empty", "start": 0, "bytes": d["size"], "name": f"Disk {n} Unallocated Space",
+                        "type": "", "number": 0, "label": "", "install": d["size"] >= MIN_INSTALL,
+                        "delete": False, "format": False, "create": True})
+        for number, start, length in ext or []:
+            if number is None:
+                if length >= 8 * MIB:
+                    out.append({**base, "kind": "free", "start": start, "bytes": length, "name": f"Disk {n} Unallocated Space",
+                                "type": "", "number": 0, "label": "", "install": gpt and length >= MIN_INSTALL,
+                                "delete": False, "format": False, "create": gpt})
+                continue
+            c = kids.get(number, {})
+            esp = (c.get("parttype") or "").lower() == ESP
+            used = any(c.get("mountpoints") or [])
+            label = c.get("label") or c.get("partlabel") or ""
+            fs = c.get("fstype") or ""
+            kind = "System (EFI)" if esp else (c.get("parttypename") or "Primary")
+            out.append({**base, "kind": "part", "start": start, "bytes": length,
+                        "name": f"Disk {n} Partition {number}" + (f": {label}" if label else ""),
+                        "type": f"{NAMES.get(fs, fs.upper())}, {kind}" if fs and not esp else kind, "number": number, "label": label,
+                        "install": gpt and not used and not esp and length >= MIN_INSTALL,
+                        "delete": gpt and not used, "format": gpt and not used and not esp, "create": False})
+        n += 1
+    for r in out:
+        r["size"] = size(r["bytes"])
+    return out
+
+
+KEY = ("disk", "kind", "start", "bytes", "number", "model")
+
+
+def current(row):
+    """The same row on the disk as it is now; an error if anything changed."""
+    for r in rows():
+        if all(r[k] == row.get(k) for k in KEY):
+            return r
+    raise RuntimeError("the disk changed; choose again")
+
+
+def partition_path(disk, number):
+    for c in _lsblk(disk)[0].get("children", []):
+        if c.get("partn") == number:
+            return c["path"]
+    raise RuntimeError(f"partition {number} not found on {disk}")
+
+
+def settle(disk):
+    subprocess.run(["partprobe", disk], capture_output=True)
+    run("udevadm", "settle")
+
+
+def delete(row):
+    r = current(row)
+    if not r["delete"]:
+        raise RuntimeError("this partition cannot be deleted")
+    run("wipefs", "-a", partition_path(r["disk"], r["number"]))
+    run("sgdisk", "-d", str(r["number"]), r["disk"])
+    settle(r["disk"])
+
+
+# The types Setup offers for a partition: id -> (partition type code, mkfs, label length).
+TYPES = {
+    "ntfs": ("0700", ("mkfs.ntfs", "--quick", "--label"), 32),
+    "exfat": ("0700", ("mkfs.exfat", "-L"), 11),
+    "fat32": ("0700", ("mkfs.vfat", "-F", "32", "-n"), 11),
+    "ext4": ("8300", ("mkfs.ext4", "-q", "-F", "-L"), 16),
+    "btrfs": ("8300", ("mkfs.btrfs", "-q", "-f", "-L"), 32),
+}
+
+
+def _make(path, fs, label):
+    _, cmd, length = TYPES[fs]
+    label = re.sub(r"[^A-Za-z0-9 ._-]" if fs in ("fat32", "exfat") else r"[^\w .-]", "", label)[:length].strip() or "Data"
+    run("wipefs", "-a", path)
+    run(*cmd, label.upper() if fs == "fat32" else label, path)
+    if fs in ("ext4", "btrfs"):  # these keep owners: give it to the first account
+        mnt = pathlib.Path("/run/spirit/format")
+        mnt.mkdir(parents=True, exist_ok=True)
+        run("mount", path, str(mnt))
+        try:
+            os.chown(mnt, 1000, 1000)
+        finally:
+            run("umount", str(mnt))
+
+
+def format(row, fs="ntfs"):
+    if fs not in TYPES:
+        raise RuntimeError("unknown type")
+    r = current(row)
+    if not r["format"]:
+        raise RuntimeError("this partition cannot be formatted")
+    path = partition_path(r["disk"], r["number"])
+    _make(path, fs, r["label"])
+    run("sgdisk", "-t", f"{r['number']}:{TYPES[fs][0]}", r["disk"])
+    settle(r["disk"])
+
+
+def _sector(disk):
+    return int(run("blockdev", "--getss", disk))
+
+
+def _region(r):
+    """First and last usable sector of free space, aligned to 1 MiB."""
+    ss = _sector(r["disk"])
+    start = -(-r["start"] // MIB) * MIB
+    end = (r["start"] + r["bytes"]) // MIB * MIB
+    if r["kind"] == "free":  # the last 33 sectors belong to the partition table
+        total = int(run("blockdev", "--getsize64", r["disk"]))
+        end = min(end, (total - 34 * ss) // MIB * MIB)
+    return start // ss, end // ss - 1, ss
+
+
+def create(row, gib, fs="ntfs"):
+    if fs not in TYPES:
+        raise RuntimeError("unknown type")
+    r = current(row)
+    if not r["create"]:
+        raise RuntimeError("nothing can be created here")
+    if r["kind"] == "empty":
+        run("sgdisk", "-Z", r["disk"])
+        run("sgdisk", "-o", r["disk"])
+        settle(r["disk"])
+        r = next(x for x in rows() if x["disk"] == r["disk"] and x["kind"] == "free")
+    first, last, ss = _region(r)
+    if gib > 0:
+        last = min(last, first + gib * 2**30 // ss - 1)
+    if last - first < 64 * MIB // ss:
+        raise RuntimeError("too little space")
+    guid = str(uuid.uuid4())
+    run("sgdisk", "-n", f"0:{first}:{last}", "-t", f"0:{TYPES[fs][0]}", "-c", "0:Data", "-u", f"0:{guid}", r["disk"])
+    settle(r["disk"])
+    _make(str(pathlib.Path(f"/dev/disk/by-partuuid/{guid}").resolve(strict=True)), fs, "Data")
+    settle(r["disk"])
+
+
+CRYPT = "spirit-root"  # name of the unlocked system partition during Setup
+
+
+def close_crypt():
+    if pathlib.Path("/dev/mapper", CRYPT).exists():
+        subprocess.run(["cryptsetup", "close", CRYPT], capture_output=True)
+
+
+def _encrypt(path, passphrase):
+    """LUKS2 on the system partition. The password goes through standard input,
+    never the command line. Returns the LUKS UUID and the unlocked device."""
+    key = ("--key-file", "-")
+    run("cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--label", "Spirit OS",
+        "--pbkdf", "argon2id", *key, path, input=passphrase)
+    run("cryptsetup", "open", "--allow-discards", *key, path, CRYPT, input=passphrase)
+    return run("cryptsetup", "luksUUID", path).strip(), f"/dev/mapper/{CRYPT}"
+
+
+def prepare_region(row, passphrase=""):
+    """Makes and formats the system's partitions: on a whole disk, or inside one
+    partition or free space, where nothing else is touched. Returns their paths;
+    with a passphrase, "root" is the unlocked device and "luks" its UUID."""
+    r = current(row)
+    if not r["install"]:
+        raise RuntimeError("Spirit OS cannot be installed here")
+    disk = r["disk"]
+    if r["kind"] in ("disk", "empty"):
+        for d in _lsblk(disk):
+            for c in [d, *d.get("children", [])]:
+                for m in c.get("mountpoints") or []:
+                    if m:
+                        run("umount", m)
+                run("wipefs", "-a", c["path"])
+        # No settling between the two: -o alone also replaces a broken table.
+        subprocess.run(["sgdisk", "-Z", disk], capture_output=True)
+        run("sgdisk", "-o", disk)
+        settle(disk)
+        r = next(x for x in rows() if x["disk"] == disk and x["kind"] == "free")
+    first, last, ss = _region(r)
+    if r["kind"] == "part":
+        run("wipefs", "-a", partition_path(disk, r["number"]))
+        run("sgdisk", "-d", str(r["number"]), disk)
+        settle(disk)
+    out, at = {}, first
+    for name, length, code in (("EFI-SYSTEM", 600 * MIB, "ef00"), ("boot", 2048 * MIB, "8300"), ("root", 0, "8304")):
+        end = at + length // ss - 1 if length else last
+        guid = str(uuid.uuid4())
+        run("sgdisk", "-n", f"0:{at}:{end}", "-t", f"0:{code}", "-c", f"0:{name}", "-u", f"0:{guid}", disk)
+        out[name] = guid
+        at = end + 1
+    settle(disk)
+    paths = {k: str(pathlib.Path(f"/dev/disk/by-partuuid/{g}").resolve(strict=True)) for k, g in out.items()}
+    for p in paths.values():
+        run("wipefs", "-a", p)
+    run("mkfs.vfat", "-F", "32", "-n", "EFI-SYSTEM", paths["EFI-SYSTEM"])
+    run("mkfs.ext4", "-q", "-F", "-L", "boot", paths["boot"])
+    if passphrase:
+        paths["luks"], paths["root"] = _encrypt(paths["root"], passphrase)
+    run("mkfs.btrfs", "-q", "-f", "-L", "root", paths["root"])
+    run("udevadm", "settle")
+    return paths

@@ -1,0 +1,7 @@
+#!/usr/bin/bash
+# The "image" line of fastfetch: edition and version of Spirit OS.
+info=/usr/share/ublue-os/image-info.json
+edition="AMD / Intel"
+[[ "$(jq -r '."image-name" // ""' "$info" 2>/dev/null)" != *nvidia* ]] || edition=NVIDIA
+version="$(jq -r '.version // empty' "$info" 2>/dev/null)"
+echo -n "Spirit OS ($edition)${version:+ $version}"

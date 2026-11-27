@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# spirit-theme light|dark|toggle - switch the whole desktop.
+set -euo pipefail
+
+# Plasma keeps the look in ~/.config/kdedefaults, which only session processes
+# have in their search path.
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_CONFIG_DIRS="$config/kdedefaults:${XDG_CONFIG_DIRS:-/etc/xdg}"
+
+is_dark() {
+    # The window color in use is right even if the user picked colors by hand.
+    # It is empty until a color scheme is first applied; then the look decides.
+    local rgb r g b
+    rgb="$(kreadconfig6 --file kdeglobals --group Colors:Window --key BackgroundNormal)"
+    if [[ $rgb =~ ^[0-9]+,[0-9]+,[0-9]+ ]]; then
+        IFS=, read -r r g b _ <<<"$rgb"
+        ((r + g + b < 384))
+    else
+        [[ $(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage) == *dark* ]]
+    fi
+}
+
+mode="${1:-toggle}"
+if [[ $mode == toggle ]]; then
+    if is_dark; then mode=light; else mode=dark; fi
+fi
+case "$mode" in
+    light) look=org.spiritos.desktop wallpaper=SpiritDay ;;
+    dark) look=org.spiritos.dark.desktop wallpaper=SpiritNight ;;
+    *) echo "usage: spirit-theme light|dark|toggle" >&2; exit 2 ;;
+esac
+plasma-apply-lookandfeel --apply "$look"
+plasma-apply-wallpaperimage "/usr/share/wallpapers/$wallpaper"

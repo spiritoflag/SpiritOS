@@ -1,0 +1,59 @@
+#!/usr/bin/python3 -I
+"""Helper of game-performance: game-hold PID
+
+Holds the performance power profile and a screen saver inhibition until PID
+exits. Both belong to this process's D-Bus connections and end with it.
+Every step may fail (no service, no session): the game runs regardless.
+"""
+import os
+import select
+import sys
+
+
+def call(bus, name, path, interface, method, args):
+    from gi.repository import Gio
+    try:
+        bus.call_sync(name, path, interface, method, args, None,
+                      Gio.DBusCallFlags.NONE, 10000, None)
+        return True
+    except Exception as e:
+        print(f"game-hold: {interface}.{method}: {e}", file=sys.stderr)
+        return False
+
+
+def connect(kind):
+    from gi.repository import Gio
+    try:
+        bus = Gio.bus_get_sync(getattr(Gio.BusType, kind), None)
+        bus.set_exit_on_close(False)
+        return bus
+    except Exception as e:
+        print(f"game-hold: {kind} bus: {e}", file=sys.stderr)
+        return None
+
+
+def main():
+    game = os.pidfd_open(int(sys.argv[1]))
+    from gi.repository import GLib
+    reason = "Game running"
+
+    if not os.environ.get("GAME_PERFORMANCE_SCREENSAVER_ON"):
+        session = connect("SESSION")
+        if session:
+            call(session, "org.freedesktop.ScreenSaver",
+                 "/org/freedesktop/ScreenSaver", "org.freedesktop.ScreenSaver",
+                 "Inhibit", GLib.Variant("(ss)", ("game-performance", reason)))
+    system = connect("SYSTEM")
+    if system:
+        call(system, "org.freedesktop.UPower.PowerProfiles",
+             "/org/freedesktop/UPower/PowerProfiles",
+             "org.freedesktop.UPower.PowerProfiles", "HoldProfile",
+             GLib.Variant("(sss)", ("performance", reason, "game-performance")))
+
+    wait = select.poll()
+    wait.register(game, select.POLLIN)
+    wait.poll()
+
+
+if __name__ == "__main__":
+    main()

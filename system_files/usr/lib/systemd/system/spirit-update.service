@@ -1,0 +1,18 @@
+[Unit]
+Description=Build Spirit OS on the newest Bazzite
+Wants=network-online.target
+After=network-online.target
+# Not on battery: a build takes a while.
+ConditionACPower=!false
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/spirit-update
+# 77: already up to date.
+SuccessExitStatus=77
+Nice=19
+IOSchedulingClass=idle
+CPUSchedulingPolicy=batch
+TimeoutStartSec=6h
+# Same as uupd: bootc needs it to label the new system.
+SELinuxContext=system_u:unconfined_r:unconfined_t:s0

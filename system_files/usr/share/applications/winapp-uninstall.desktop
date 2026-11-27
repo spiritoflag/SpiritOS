@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Add or Remove Windows Programs
+Comment=Uninstall or change Windows programs
+Exec=winapp uninstall
+Icon=system-software-install
+Terminal=false
+Categories=Settings;
+Keywords=uninstall;remove;programs;apps;windows;

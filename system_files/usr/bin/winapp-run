@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Opens a Windows program the way Windows would.
+# Called with --open when you double-click an .exe/.msi/.lnk/.bat, and without
+# it by the kernel (binfmt) when you run ./program.exe in a terminal.
+#
+# Every program shares one "C: drive" (like a real Windows PC), so installers
+# and the apps they install can see each other. Programs installed with
+# `winapp install --isolated` get their own C: drive and are run from it.
+set -euo pipefail
+
+opened=false
+gui=false
+if [[ ${1:-} == --open ]]; then opened=true; gui=true; shift; fi
+# Dolphin starts an .exe that has the executable bit through the kernel instead,
+# in the program's folder and without a terminal.
+if ! [[ -t 0 || -t 1 || -t 2 ]]; then gui=true; fi
+
+die() {
+    echo "winapp-run: $1" >&2
+    # A double-click has no terminal to show the message in.
+    if $gui; then kdialog --title "Windows program" --error "$1" 2>/dev/null || true; fi
+    exit 1
+}
+
+[[ $# -gt 0 ]] || die "usage: winapp-run [--open] PROGRAM.exe|.msi|.lnk|.bat [ARGS...]"
+[[ -f $1 ]] || die "Cannot find $1"
+# Physical path: /home is a symlink on atomic systems.
+abs="$(realpath -- "$1")"
+shift
+# Wine cannot open names with characters that Windows does not allow.
+if [[ $abs == *[\"\<\>\|\*\?\\[:cntrl:]]* ]]; then
+    die "Windows programs cannot have any of these characters in their file or folder name:  \" < > | * ? \\   Please rename: $abs"
+fi
+
+apps_dir="$(realpath -m -- "${XDG_DATA_HOME:-$HOME/.local/share}/winapps")"
+if [[ -z ${WINEPREFIX:-} ]]; then
+    prefix="$apps_dir/default"
+    # A program that lives inside an isolated C: drive runs from that drive.
+    if [[ $abs == "$apps_dir"/*/drive_c/* ]]; then
+        prefix="${abs#"$apps_dir/"}"
+        prefix="$apps_dir/${prefix%%/*}"
+    fi
+    # Create or update the C: drive, or wait for the login job doing so.
+    winapp ensure "${prefix##*/}" || die "The Windows environment could not be prepared."
+    export WINEPREFIX="$prefix"
+fi
+export WINEDEBUG="${WINEDEBUG:--all}"
+
+# Explorer starts programs in their own folder, where many look for their files.
+# In a terminal the current folder stays, so relative arguments keep working.
+if $opened; then cd -- "$(dirname -- "$abs")"; fi
+
+# Installers may have added or removed desktop icons: sort them out afterwards.
+run() {
+    $gui || exec "$@"
+    local status=0
+    "$@" || status=$?
+    # Wine makes the icons in the background. Stay until it is done: some
+    # launchers end everything we started as soon as we exit.
+    for _ in {1..30}; do
+        sleep 1
+        pgrep -u "$UID" -f 'winemenubuilder\.exe' >/dev/null || break
+    done
+    # The rest on its own, so that nobody has to wait for it. KillMode: Wine's server,
+    # which other programs use too, must outlive it.
+    systemd-run --user --quiet --collect -p KillMode=process -E "WINEPREFIX=$WINEPREFIX" -- winapp settle 2>/dev/null ||
+        winapp settle || true
+    exit "$status"
+}
+
+case "${abs,,}" in
+    *.msi) run wine msiexec /i "$abs" "$@" ;;
+    *.lnk) run wine start /unix "$abs" "$@" ;;
+    *.dll | *.ocx | *.drv | *.sys | *.efi | *.cpl)
+        die "${abs##*/} is a part of other programs and cannot be opened on its own." ;;
+    *)     run wine "$abs" "$@" ;;
+esac

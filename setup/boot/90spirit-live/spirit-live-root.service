@@ -1,0 +1,12 @@
+[Unit]
+Description=Spirit OS from the installation medium
+DefaultDependencies=no
+After=systemd-udev-trigger.service systemd-udevd.service
+Before=initrd-root-fs.target sysroot.mount
+Wants=systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/spirit-live-root
+StandardOutput=journal+console

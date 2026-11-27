@@ -1,0 +1,4 @@
+# The system's own partitions are C: and Z:, not extra disks in File Explorer.
+SUBSYSTEM=="block", ENV{ID_PART_ENTRY_NAME}=="root", ENV{UDISKS_IGNORE}="1"
+SUBSYSTEM=="block", ENV{ID_PART_ENTRY_NAME}=="boot", ENV{UDISKS_IGNORE}="1"
+SUBSYSTEM=="block", ENV{ID_PART_ENTRY_NAME}=="EFI-SYSTEM", ENV{UDISKS_IGNORE}="1"

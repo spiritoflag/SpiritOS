@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Dark Mode
+Comment=Switch between light and dark
+Exec=spirit-theme toggle
+Icon=weather-clear-night
+Terminal=false
+Categories=Settings;
+Keywords=dark;light;night;theme;

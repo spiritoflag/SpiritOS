@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Keeps Spirit OS as new as Bazzite: when Bazzite publishes a new image, Spirit OS
+# is built again on this computer, on top of it, from the sources this system
+# carries (/usr/share/spirit-os/source), and becomes the system at the next
+# restart (the previous one stays in the boot menu; `sudo bootc rollback`).
+# Kernel, drivers and firmware are exactly Bazzite's: the build stops if it ever
+# changed them.
+#   spirit-update           build and stage if Bazzite is newer
+#   spirit-update --check   only say whether it is (exit 0: newer, 77: up to date)
+#   spirit-update --force   build even if it is not
+set -euo pipefail
+src=/usr/share/spirit-os/source
+# shellcheck source=/dev/null
+. /usr/share/spirit-os/build.env # BASE_IMAGE BASE_TAG BASE_CREATED EDITION
+state=/var/lib/spirit-os
+mkdir -p "$state"
+img="localhost/spirit-os:$EDITION"
+log() { echo "spirit-update: $*"; }
+epoch() { date -d "$1" +%s; }
+
+remote="$(skopeo inspect --retry-times 3 "docker://$BASE_IMAGE:$BASE_TAG" | jq -r .Created)"
+[[ $remote != null && -n $remote ]] || { log "cannot reach $BASE_IMAGE"; exit 1; }
+have="$BASE_CREATED"
+# A newer system already built and waiting for a restart counts as what we have.
+[[ -s $state/staged-base ]] && (($(epoch "$(cat "$state/staged-base")") > $(epoch "$have"))) && have="$(cat "$state/staged-base")"
+if [[ ${1:-} != --force ]] && (($(epoch "$remote") <= $(epoch "$have"))); then
+    log "up to date with Bazzite ($BASE_IMAGE of $have)"
+    exit 77
+fi
+log "Bazzite has a newer image (of $remote)"
+[[ ${1:-} != --check ]] || exit 0
+
+# Room for the base, the build and the new deployment.
+free=$(df --output=avail -B1G /var | tail -n 1)
+((free >= 35)) || { log "only ${free} GB free on the system disk, 35 GB needed; skipped"; exit 1; }
+
+cleanup() { podman image prune -f >/dev/null 2>&1 || true; podman rmi -f "$img" "$BASE_IMAGE:$BASE_TAG" >/dev/null 2>&1 || true
+    podman system prune -f >/dev/null 2>&1 || true; buildah rm --all >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+# The base's signature is checked by /etc/containers/policy.json (Universal Blue's key).
+podman pull -q "$BASE_IMAGE:$BASE_TAG" >/dev/null
+created="$(podman image inspect "$BASE_IMAGE:$BASE_TAG" | jq -r '.[0].Created')"
+podman build --pull=never --network=host \
+    --build-arg "BASE_IMAGE=$BASE_IMAGE" --build-arg "BASE_TAG=$BASE_TAG" --build-arg "BASE_CREATED=$created" \
+    -t "$img" "$src"
+# Into the system: staged now, used from the next start.
+if [[ $(bootc status --format json | jq -r '.spec.image.transport + ":" + .spec.image.image') == "containers-storage:$img" ]]; then
+    bootc upgrade
+else
+    bootc switch --transport containers-storage "$img"
+fi
+echo "$created" >"$state/staged-base"
+log "new Spirit OS on Bazzite of $created is ready; it starts with the next restart"

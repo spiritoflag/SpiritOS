@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Spirit OS" }],
+        "Category": "Application Launchers",
+        "Description": "Start menu with search, pinned apps and recent items",
+        "Icon": "spirit-os",
+        "Id": "org.spiritos.start",
+        "License": "GPL-3.0-or-later",
+        "Name": "Spirit Start",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

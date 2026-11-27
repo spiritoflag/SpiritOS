@@ -1,0 +1,9 @@
+[Unit]
+Description=Spirit OS on the installation medium
+After=local-fs.target systemd-tmpfiles-setup.service
+Before=spirit-installer.service plasmalogin.service display-manager.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/spirit-medium

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+Exec=spirit-welcome --autostart
+Icon=spirit-os
+Terminal=false
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

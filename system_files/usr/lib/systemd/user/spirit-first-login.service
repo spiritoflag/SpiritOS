@@ -1,0 +1,11 @@
+[Unit]
+Description=Spirit OS first-login setup
+Before=plasma-plasmashell.service
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/spirit-first-login
+
+[Install]
+WantedBy=plasma-workspace.target

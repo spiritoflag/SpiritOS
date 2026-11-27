@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<defs><style type="text/css" id="current-color-scheme">
+.ColorScheme-Background { color:#f3f6fb; }
+.ColorScheme-Text { color:#1b1b1f; }
+.ColorScheme-ButtonFocus { color:#0a6cff; }
+.ColorScheme-ButtonBackground { color:#fbfcfe; }
+</style></defs>
+<g id="topleft"><path d="M10 10 L0.0 10 A10.0 10.0 0 0 1 10 0.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M10 10 L0.0 10 A10.0 10.0 0 0 1 10 0.0 Z M10 10 L1 10 A9 9 0 0 1 10 1 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="top"><rect x="10" y="0" width="24" height="10" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="10" y="0" width="24" height="1" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="topright"><path d="M34 10 L44.0 10 A10.0 10.0 0 0 0 34 0.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M34 10 L44.0 10 A10.0 10.0 0 0 0 34 0.0 Z M34 10 L43 10 A9 9 0 0 0 34 1 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="left"><rect x="0" y="10" width="10" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="0" y="10" width="1" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="center"><rect x="10" y="10" width="24" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/></g>
+<g id="right"><rect x="34" y="10" width="10" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="43" y="10" width="1" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="bottomleft"><path d="M10 34 L0.0 34 A10.0 10.0 0 0 0 10 44.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M10 34 L0.0 34 A10.0 10.0 0 0 0 10 44.0 Z M10 34 L1 34 A9 9 0 0 0 10 43 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="bottom"><rect x="10" y="34" width="24" height="10" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="10" y="43" width="24" height="1" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="bottomright"><path d="M34 34 L44.0 34 A10.0 10.0 0 0 1 34 44.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M34 34 L44.0 34 A10.0 10.0 0 0 1 34 44.0 Z M34 34 L43 34 A9 9 0 0 1 34 43 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="mask-topleft"><path d="M110 10 L100.0 10 A10.0 10.0 0 0 1 110 0.0 Z" fill="#000"/></g>
+<g id="mask-top"><rect x="110" y="0" width="24" height="10" fill="#000"/></g>
+<g id="mask-topright"><path d="M134 10 L144.0 10 A10.0 10.0 0 0 0 134 0.0 Z" fill="#000"/></g>
+<g id="mask-left"><rect x="100" y="10" width="10" height="24" fill="#000"/></g>
+<g id="mask-center"><rect x="110" y="10" width="24" height="24" fill="#000"/></g>
+<g id="mask-right"><rect x="134" y="10" width="10" height="24" fill="#000"/></g>
+<g id="mask-bottomleft"><path d="M110 34 L100.0 34 A10.0 10.0 0 0 0 110 44.0 Z" fill="#000"/></g>
+<g id="mask-bottom"><rect x="110" y="34" width="24" height="10" fill="#000"/></g>
+<g id="mask-bottomright"><path d="M134 34 L144.0 34 A10.0 10.0 0 0 1 134 44.0 Z" fill="#000"/></g>
+<rect id="hint-top-margin" x="0" y="120" width="4" height="8" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-bottom-margin" x="20" y="120" width="4" height="8" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-left-margin" x="40" y="120" width="8" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-right-margin" x="60" y="120" width="8" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-stretch-borders" x="390" y="390" width="4" height="4" fill-opacity="0"/>
+</svg>

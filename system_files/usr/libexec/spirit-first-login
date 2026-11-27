@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# First login: file manager sidebar and desktop icons laid out like Windows.
+# Runs before the desktop shell: the layout once per user, the hidden system
+# image at every login.
+set -euo pipefail
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+done_flag="$data/spirit-os/first-login-done"
+places="$data/user-places.xbel"
+
+# The read-only system image is a nameless, always full "disk" in the sidebar.
+# KDE may have written its list before us, so it is checked every time.
+hide_system_image() {
+    [[ -f $places ]] || return 0
+    python3 -I - "$places" <<'EOF'
+import os, re, sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+udi = "<UDI>/org/kde/fstab/overlay/</UDI>"
+block = re.compile(r"<separator>(?:(?!</separator>).)*?" + re.escape(udi) + r".*?</separator>", re.S)
+m = block.search(text)
+if m is None:
+    new = text.replace("</xbel>", ' <separator>\n  <info>\n   <metadata owner="http://www.kde.org">' + udi
+                       + "<isSystemItem>true</isSystemItem><IsHidden>true</IsHidden></metadata>\n  </info>\n </separator>\n</xbel>", 1)
+elif "<IsHidden>true</IsHidden>" in m[0]:
+    sys.exit(0)
+else:
+    part = m[0].replace("<IsHidden>false</IsHidden>", "<IsHidden>true</IsHidden>")
+    if "<IsHidden>" not in part:
+        part = part.replace(udi, udi + "<IsHidden>true</IsHidden>", 1)
+    new = text[:m.start()] + part + text[m.end():]
+if new != text and "</xbel>" in text:
+    with open(path + ".spirit", "w", encoding="utf-8") as f:
+        f.write(new)
+    os.replace(path + ".spirit", path)
+EOF
+}
+
+if [[ -e $done_flag ]]; then
+    hide_system_image || true
+    exit 0
+fi
+xdg-user-dirs-update || true
+pc="$HOME/This PC"
+mkdir -p "$pc" "$data/spirit-os"
+printf '[Desktop Entry]\nIcon=computer\n' >"$pc/.directory"
+
+desktop="$(xdg-user-dir DESKTOP)"
+mkdir -p "$desktop"
+# A link file, not a symlink: no arrow on the icon.
+cat >"$desktop/This PC.desktop" <<EOF
+[Desktop Entry]
+Type=Link
+Name=This PC
+Icon=computer
+URL=file://${pc// /%20}
+EOF
+cat >"$desktop/Recycle Bin.desktop" <<'EOF'
+[Desktop Entry]
+Type=Link
+Name=Recycle Bin
+Icon=user-trash-full
+EmptyIcon=user-trash
+URL=trash:/
+EOF
+
+if [[ ! -e $places ]]; then
+    n=0
+    place() { # <url> <title> <icon>
+        n=$((n + 1))
+        cat <<EOF
+ <bookmark href="$1">
+  <title>$2</title>
+  <info>
+   <metadata owner="http://freedesktop.org"><bookmark:icon name="$3"/></metadata>
+   <metadata owner="http://www.kde.org"><ID>spirit/$n</ID><isSystemItem>true</isSystemItem></metadata>
+  </info>
+ </bookmark>
+EOF
+    }
+    url() { printf 'file://%s' "${1// /%20}"; }
+    {
+        cat <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xbel>
+<xbel xmlns:bookmark="http://www.freedesktop.org/standards/desktop-bookmarks" xmlns:kdepriv="http://www.kde.org/kdepriv" xmlns:mime="http://www.freedesktop.org/standards/shared-mime-info">
+ <info><metadata owner="http://www.kde.org"><kde_places_version>4</kde_places_version><withRecentlyUsed>true</withRecentlyUsed></metadata></info>
+EOF
+        place "$(url "$pc")" "This PC" computer
+        place "$(url "$data/winapps/default/drive_c")" "Local Disk (C:)" drive-harddisk
+        place "$(url "$HOME")" Home user-home
+        place "$(url "$desktop")" Desktop user-desktop
+        place "$(url "$(xdg-user-dir DOCUMENTS)")" Documents folder-documents
+        place "$(url "$(xdg-user-dir DOWNLOAD)")" Downloads folder-download
+        place "$(url "$(xdg-user-dir MUSIC)")" Music folder-music
+        place "$(url "$(xdg-user-dir PICTURES)")" Pictures folder-pictures
+        place "$(url "$(xdg-user-dir VIDEOS)")" Videos folder-videos
+        place "remote:/" Network folder-network
+        place "trash:/" "Recycle Bin" user-trash
+        # The read-only system image: a nameless, always full "disk".
+        cat <<'EOF'
+ <separator>
+  <info>
+   <metadata owner="http://www.kde.org"><UDI>/org/kde/fstab/overlay/</UDI><isSystemItem>true</isSystemItem><IsHidden>true</IsHidden></metadata>
+  </info>
+ </separator>
+EOF
+        echo "</xbel>"
+    } >"$places"
+fi
+hide_system_image || true
+touch "$done_flag"

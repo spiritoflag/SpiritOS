@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Spirit OS
+Comment=Install Spirit OS on this PC
+Icon=spirit-os
+Exec=/usr/bin/spirit-install
+Terminal=false
+Categories=System;
+OnlyShowIn=KDE;
+NoDisplay=false

@@ -1,0 +1,19 @@
+[Unit]
+Description=Open the installation files
+DefaultDependencies=no
+After=local-fs.target
+Before=spirit-setup.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# podman looks here for read-only images by itself.
+ExecStart=/usr/bin/mkdir -p /usr/lib/containers/storage
+ExecStart=/usr/bin/mount -o loop,ro /run/initramfs/live/spirit/store.squashfs /usr/lib/containers/storage
+# podman cannot keep its files on the medium's overlay.
+ExecStart=/usr/bin/mkdir -p /var/lib/containers /var/tmp
+ExecStart=/usr/bin/mount -t tmpfs -o mode=0700,size=50%% tmpfs /var/lib/containers
+ExecStart=/usr/bin/mount -t tmpfs -o mode=1777,size=50%% tmpfs /var/tmp
+
+[Install]
+WantedBy=multi-user.target

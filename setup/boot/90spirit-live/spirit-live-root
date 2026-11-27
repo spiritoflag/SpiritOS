@@ -1,0 +1,36 @@
+#!/usr/bin/bash
+# Puts the root file system together from the medium, at /sysroot:
+#   /run/initramfs/live          the medium (ISO 9660, read-only)
+#   /run/spirit/store            its container store (squashfs)
+#   /sysroot                     the image's layers + changes in memory (overlay)
+set -euo pipefail
+label=""
+read -r -a cmdline </proc/cmdline
+for arg in "${cmdline[@]}"; do
+    case "$arg" in root=spiritlive:*) label="${arg#root=spiritlive:}"; label="${label#CDLABEL=}"; label="${label#LABEL=}" ;; esac
+done
+[[ -n $label ]] || { echo "spirit-live: no medium label" >&2; exit 1; }
+
+dev=""
+for _ in $(seq 1 600); do   # up to 60 s: USB sticks can be slow
+    dev="$(blkid -l -t LABEL="$label" -o device 2>/dev/null || true)"
+    [[ -n $dev ]] && break
+    sleep 0.1
+done
+[[ -n $dev ]] || { echo "spirit-live: medium '$label' not found" >&2; exit 1; }
+
+live=/run/initramfs/live
+mkdir -p "$live" /run/spirit/store /run/spirit/rw
+mount -t iso9660 -o ro "$dev" "$live"
+mount -t squashfs -o ro,loop "$live/spirit/store.squashfs" /run/spirit/store
+mount -t tmpfs -o mode=0755,size=75% tmpfs /run/spirit/rw
+mkdir -p /run/spirit/rw/upper /run/spirit/rw/work
+
+# One "lowerdir+" per layer, top layer first: an image has far more layers
+# than fit into a single option.
+opts=""
+while read -r id; do
+    [[ -n $id ]] && opts+="lowerdir+=/run/spirit/store/overlay/$id/diff,"
+done <"$live/spirit/layers"
+mount -t overlay overlay -o "${opts}upperdir=/run/spirit/rw/upper,workdir=/run/spirit/rw/work" /sysroot
+echo "spirit-live: Spirit OS from $dev"

@@ -1,0 +1,22 @@
+[Unit]
+Description=Install Spirit OS game launchers
+# bazzite-flatpak-manager ends with "uninstall --unused", which must not meet
+# a runtime that is installed but whose app is still downloading.
+After=NetworkManager.service flatpak-add-fedora-repos.service bazzite-flatpak-manager.service
+ConditionPathExists=!/var/lib/spirit-os/flatpaks-done
+
+[Service]
+# Not oneshot: that would hold back multi-user.target, and so the end of the
+# boot, for the whole download and every retry.
+Type=exec
+ExecStart=/usr/libexec/spirit-flatpaks
+Restart=on-failure
+# Wait 1 minute after the first failure, growing to 1 hour.
+RestartSec=1min
+RestartSteps=8
+RestartMaxDelaySec=1h
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

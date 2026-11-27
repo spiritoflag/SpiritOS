@@ -1,0 +1,16 @@
+output/
+# Local VM test user (contains a password); never commit.
+test/vm-config.toml
+# Signing keys, disk images, local settings: never commit.
+cosign.key
+*.key
+*.pem
+*.qcow2
+*.iso
+.env
+__pycache__/
+# Personal documents and local tool settings: never published.
+*.docx
+*.pdf
+.claude/
+website/database/*.sqlite

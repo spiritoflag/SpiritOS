@@ -1,0 +1,10 @@
+# Test VM only: Spirit OS that skips the first-boot wizard and logs straight in
+# as the local test user. Never publish this image.
+FROM localhost/spirit-os:latest
+RUN touch /etc/plasma-setup-done && \
+    for d in plasmalogin.conf.d sddm.conf.d; do \
+        mkdir -p /etc/$d && \
+        printf '[Autologin]\nUser=tester\nSession=plasma\n' >/etc/$d/99-test.conf; \
+    done && \
+    printf '[Autologin]\nUser=tester\nSession=plasma\n' >/etc/plasmalogin.conf && \
+    printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' >/etc/xdg/kscreenlockerrc

@@ -1,0 +1,229 @@
+#!/usr/bin/env bash
+# winapp - manage Windows programs.
+#
+#   winapp init                         create the shared C: drive (runs at login)
+#   winapp install SETUP.exe            run an installer on the shared C: drive
+#   winapp install --isolated SETUP.exe [NAME]
+#                                       give a troublesome program its own C: drive
+#   winapp uninstall [NAME]             open "Add or remove programs"
+#   winapp settings [NAME]              open Wine settings (Windows version, drives...)
+#   winapp tricks [NAME] VERB...        install runtimes, e.g. vcrun2022 dotnet48
+#   winapp game PROGRAM.exe             run a game through Proton
+#   winapp list                         list C: drives
+#   winapp remove NAME                  delete an isolated C: drive and its programs
+#
+# NAME defaults to "default", the shared C: drive.
+set -euo pipefail
+
+apps_dir="${XDG_DATA_HOME:-$HOME/.local/share}/winapps"
+export WINEDEBUG="${WINEDEBUG:--all}"
+
+die() { echo "winapp: $*" >&2; exit 1; }
+
+use_prefix() { # NAME (starting with a letter or digit, so never "." or "..")
+    [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "invalid name: $1"
+    export WINEPREFIX="$apps_dir/$1"
+}
+
+ensure_prefix() {
+    local version stamp lock
+    mkdir -p "$apps_dir"
+    # Wine notices its own updates by file date, but on an image-based system
+    # every date is the same, so remember the version instead.
+    version="$(wine --version) $(cksum </usr/share/wine/wine.inf)"
+    stamp="$WINEPREFIX/.spirit-wine-version"
+    # One at a time: the login job and a double-click may both get here. The
+    # lock must not leak into wineserver, which outlives this script.
+    exec {lock}>"$apps_dir/.setup.lock"
+    flock "$lock"
+    if [[ "$(cat "$stamp" 2>/dev/null)" != "$version" ]]; then
+        echo "Setting up Windows environment in $WINEPREFIX ..."
+        # Without its own date stamp Wine really does the work, also when an
+        # earlier setup was cut short.
+        rm -f "$WINEPREFIX/.update-timestamp"
+        # A new C: drive. Disks get their letters before Wine looks for CD drives,
+        # which would take D: first. (Wine makes c: and z: only with the folder.)
+        if [[ $WINEPREFIX == "$apps_dir/default" && ! -e $WINEPREFIX/dosdevices ]]; then
+            mkdir -p "$WINEPREFIX/drive_c" "$WINEPREFIX/dosdevices"
+            chmod 700 "$WINEPREFIX"
+            ln -s ../drive_c "$WINEPREFIX/dosdevices/c:"
+            ln -s / "$WINEPREFIX/dosdevices/z:"
+            spirit-drives {lock}>&- || true
+        fi
+        wineboot --init {lock}>&-
+        # A new drive: wait until the registry is written to disk.
+        [[ -f $WINEPREFIX/system.reg ]] || wineserver --wait {lock}>&-
+        [[ -f $WINEPREFIX/system.reg ]] || die "Wine could not set up $WINEPREFIX"
+        printf '%s\n' "$version" >"$stamp"
+        # Show the C: drive, and other disks as D:, E:, ..., under "This PC".
+        if [[ $WINEPREFIX == "$apps_dir/default" ]]; then
+            spirit-drives {lock}>&- || true
+        fi
+    fi
+    exec {lock}>&-
+}
+
+# Windows' desktop folder is ~/Desktop, so a program's shortcut shows up twice: as
+# its .lnk and as the .desktop file Wine makes from it. Hide the .lnk, and when
+# an uninstaller removed the .lnk, remove its .desktop file too.
+tidy_desktop() {
+    local desk list f name
+    desk="$(xdg-user-dir DESKTOP)"
+    [[ -d $desk && $desk != "$HOME" ]] || return 0
+    list="$desk/.hidden"   # read by Dolphin and the desktop
+    ours() { # is it a launcher Wine made for one of our C: drives?
+        [[ -f $1 && ! -L $1 && $(grep -c '^Exec=' "$1") == 1 ]] &&
+            grep -qF "Exec=env \"WINEPREFIX=$apps_dir/" "$1" && grep -q '^Exec=env "[^"]*" wine ' "$1"
+    }
+    for f in "$desk"/*.desktop; do
+        ours "$f" || continue
+        chmod u+x "$f"   # otherwise the desktop shows it as not trusted
+        name="${f##*/}"
+        name="${name%.desktop}"
+        for name in "$name.lnk" "$name.url"; do
+            [[ ! -f $desk/$name ]] || grep -qsxF -- "$name" "$list" || printf '%s\n' "$name" >>"$list"
+        done
+    done
+    [[ -f $list ]] || return 0
+    while IFS= read -r name; do
+        if [[ $name == *.lnk || $name == *.url ]] && [[ $name != */* && ! -e $desk/$name ]]; then
+            f="$desk/${name%.*}.desktop"
+            if ours "$f"; then rm -f -- "$f"; fi
+        else
+            printf '%s\n' "$name"
+        fi
+    done <"$list" >"$list.new"
+    if cmp -s "$list" "$list.new"; then rm -f "$list.new"; else mv -f "$list.new" "$list"; fi
+}
+
+# After a program closed: Wine and some uninstallers finish in the background.
+settle() {
+    local n lock
+    mkdir -p "$apps_dir"
+    for n in 2 3 5 10; do
+        sleep "$n"
+        exec {lock}>"$apps_dir/.tidy.lock"
+        flock "$lock"
+        tidy_desktop
+        exec {lock}>&-
+        # Wine itself removes dead Start menu entries only when it starts anew.
+        [[ -z ${WINEPREFIX:-} ]] || wine winemenubuilder.exe -r >/dev/null 2>&1 || true
+    done
+}
+
+name_from_file() { # setup file -> sensible prefix name
+    local n base i=2
+    n="$(basename -- "$1")"
+    n="${n%.*}"
+    n="$(sed -E ':a; s/[-_ ]?(setup|installer|install|x64|x86|win(32|64)?)$//I; ta' <<<"$n")"
+    n="$(printf '%s' "$n" | tr -c 'A-Za-z0-9._-' '-' | sed -E 's/^[^A-Za-z0-9]+//; s/-+$//')"
+    # Plain "setup.exe" says nothing about the program: use a new drive each time.
+    if [[ -z $n || $n == default || $n == proton-games ]]; then
+        base=app n=app
+        while [[ -e $apps_dir/$n ]]; do n="$base-$((i++))"; done
+    fi
+    echo "$n"
+}
+
+cmd="${1:-}"
+[[ -n $cmd ]] && shift
+
+case "$cmd" in
+    init)
+        use_prefix default
+        ensure_prefix
+        tidy_desktop
+        ;;
+    ensure) # used by winapp-run
+        use_prefix "${1:-default}"
+        ensure_prefix
+        ;;
+    settle) # used by winapp-run, with WINEPREFIX set
+        settle
+        ;;
+    install)
+        isolated=false
+        if [[ ${1:-} == --isolated ]]; then isolated=true; shift; fi
+        setup="${1:?usage: winapp install [--isolated] SETUP.exe|.msi [NAME]}"
+        [[ -f $setup ]] || die "no such file: $setup"
+        if $isolated; then
+            use_prefix "${2:-$(name_from_file "$setup")}"
+        else
+            use_prefix default
+        fi
+        ensure_prefix
+        # Wine creates Start menu and desktop shortcuts from the installer.
+        winapp-run --open "$setup"
+        ;;
+    uninstall)
+        use_prefix "${1:-default}"
+        ensure_prefix
+        wine uninstaller || true
+        settle
+        ;;
+    settings)
+        use_prefix "${1:-default}"
+        ensure_prefix
+        exec winecfg
+        ;;
+    tricks)
+        if [[ $# -gt 1 && -d $apps_dir/$1 ]]; then use_prefix "$1"; shift; else use_prefix default; fi
+        [[ $# -gt 0 ]] || die "usage: winapp tricks [NAME] VERB..."
+        ensure_prefix
+        exec winetricks -q "$@"
+        ;;
+    game)
+        # Proton bundles DXVK and VKD3D-Proton (DirectX 8-12, 32 and 64 bit).
+        # Both Proton and its runtime are in the image, so no download is needed.
+        exe="${1:?usage: winapp game PROGRAM.exe [ARGS...]}"
+        shift
+        command -v umu-run >/dev/null || die "umu-launcher is not installed"
+        [[ -f $exe ]] || die "no such file: $exe"
+        exe="$(realpath -- "$exe")"
+        export WINEPREFIX="$apps_dir/proton-games" GAMEID="${GAMEID:-umu-default}"
+        mkdir -p "$WINEPREFIX"
+        proton=(/usr/share/steam/compatibilitytools.d/GE-Proton*)
+        if [[ -z ${PROTONPATH:-} && -d ${proton[-1]} ]]; then export PROTONPATH="${proton[-1]}"; fi
+        for rt in /usr/share/spirit-os/umu/*/; do
+            rt="${rt%/}"
+            [[ -d $rt ]] || continue
+            umu="${XDG_DATA_HOME:-$HOME/.local/share}/umu"
+            if [[ ! -e $umu/${rt##*/} ]]; then
+                mkdir -p "$umu"
+                cp -a --no-preserve=ownership "$rt" "$umu/.${rt##*/}.new" && mv "$umu/.${rt##*/}.new" "$umu/${rt##*/}"
+            fi
+        done
+        # Games expect their own folder to be the current one.
+        cd -- "$(dirname -- "$exe")"
+        exec game-performance umu-run "$exe" "$@"
+        ;;
+    list)
+        for p in "$apps_dir"/*/; do
+            if [[ -f $p/system.reg ]]; then basename "$p"; fi
+        done
+        ;;
+    remove)
+        name="${1:?usage: winapp remove NAME}"
+        [[ $name != default ]] || die "refusing to remove the shared C: drive; use 'winapp uninstall' to remove programs"
+        use_prefix "$name"
+        [[ -d $WINEPREFIX ]] || die "no such C: drive: $name"
+        read -r -p "Delete $WINEPREFIX and every program in it? [y/N] " ok
+        [[ ${ok,,} == y ]] || exit 1
+        wineserver -k || true
+        rm -rf -- "$WINEPREFIX"
+        # Drop the Start menu and desktop entries that started its programs.
+        # The closing quote keeps "app" from matching "app2".
+        while IFS= read -r -d '' f; do
+            rm -f -- "$f" "${f%.desktop}.lnk"
+        done < <(grep -rlsZF -- "WINEPREFIX=$WINEPREFIX\"" \
+            "${XDG_DATA_HOME:-$HOME/.local/share}/applications/wine" \
+            "$(xdg-user-dir DESKTOP)"/*.desktop)
+        tidy_desktop
+        ;;
+    ""|-h|--help|help)
+        sed -n '2,/^set /p' "$0" | grep '^#' | sed 's/^# \{0,1\}//'
+        ;;
+    *)
+        die "unknown command: $cmd (try 'winapp help')"
+        ;;
+esac

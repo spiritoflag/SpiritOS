@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<defs><style type="text/css" id="current-color-scheme">
+.ColorScheme-Background { color:#f3f6fb; }
+.ColorScheme-Text { color:#1b1b1f; }
+.ColorScheme-ButtonFocus { color:#0a6cff; }
+.ColorScheme-ButtonBackground { color:#fbfcfe; }
+</style></defs>
+<g id="normal-topleft"><path d="M6 6 L0.0 6 A6.0 6.0 0 0 1 6 0.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="normal-top"><rect x="6" y="0" width="24" height="6" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="normal-topright"><path d="M30 6 L36.0 6 A6.0 6.0 0 0 0 30 0.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="normal-left"><rect x="0" y="6" width="6" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="normal-center"><rect x="6" y="6" width="24" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="normal-right"><rect x="30" y="6" width="6" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="normal-bottomleft"><path d="M6 30 L0.0 30 A6.0 6.0 0 0 0 6 36.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="normal-bottom"><rect x="6" y="30" width="24" height="6" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/><rect x="11" y="33" width="14" height="3" rx="1.5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.35"/></g>
+<g id="normal-bottomright"><path d="M30 30 L36.0 30 A6.0 6.0 0 0 1 30 36.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<rect id="normal-hint-top-margin" x="60" y="0" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="normal-hint-bottom-margin" x="80" y="0" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="normal-hint-left-margin" x="100" y="0" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="normal-hint-right-margin" x="120" y="0" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<g id="minimized-topleft"><path d="M6 66 L0.0 66 A6.0 6.0 0 0 1 6 60.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="minimized-top"><rect x="6" y="60" width="24" height="6" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="minimized-topright"><path d="M30 66 L36.0 66 A6.0 6.0 0 0 0 30 60.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="minimized-left"><rect x="0" y="66" width="6" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="minimized-center"><rect x="6" y="66" width="24" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="minimized-right"><rect x="30" y="66" width="6" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="minimized-bottomleft"><path d="M6 90 L0.0 90 A6.0 6.0 0 0 0 6 96.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<g id="minimized-bottom"><rect x="6" y="90" width="24" height="6" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/><rect x="11" y="93" width="14" height="3" rx="1.5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.25"/></g>
+<g id="minimized-bottomright"><path d="M30 90 L36.0 90 A6.0 6.0 0 0 1 30 96.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.0"/></g>
+<rect id="minimized-hint-top-margin" x="60" y="60" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="minimized-hint-bottom-margin" x="80" y="60" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="minimized-hint-left-margin" x="100" y="60" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="minimized-hint-right-margin" x="120" y="60" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<g id="focus-topleft"><path d="M6 126 L0.0 126 A6.0 6.0 0 0 1 6 120.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="focus-top"><rect x="6" y="120" width="24" height="6" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="focus-topright"><path d="M30 126 L36.0 126 A6.0 6.0 0 0 0 30 120.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="focus-left"><rect x="0" y="126" width="6" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="focus-center"><rect x="6" y="126" width="24" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="focus-right"><rect x="30" y="126" width="6" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="focus-bottomleft"><path d="M6 150 L0.0 150 A6.0 6.0 0 0 0 6 156.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="focus-bottom"><rect x="6" y="150" width="24" height="6" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/><rect x="11" y="153" width="14" height="3" rx="1.5" class="ColorScheme-ButtonFocus" fill="currentColor" fill-opacity="1.0"/></g>
+<g id="focus-bottomright"><path d="M30 150 L36.0 150 A6.0 6.0 0 0 1 30 156.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<rect id="focus-hint-top-margin" x="60" y="120" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="focus-hint-bottom-margin" x="80" y="120" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="focus-hint-left-margin" x="100" y="120" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="focus-hint-right-margin" x="120" y="120" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<g id="hover-topleft"><path d="M6 186 L0.0 186 A6.0 6.0 0 0 1 6 180.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<g id="hover-top"><rect x="6" y="180" width="24" height="6" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<g id="hover-topright"><path d="M30 186 L36.0 186 A6.0 6.0 0 0 0 30 180.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<g id="hover-left"><rect x="0" y="186" width="6" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<g id="hover-center"><rect x="6" y="186" width="24" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<g id="hover-right"><rect x="30" y="186" width="6" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<g id="hover-bottomleft"><path d="M6 210 L0.0 210 A6.0 6.0 0 0 0 6 216.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<g id="hover-bottom"><rect x="6" y="210" width="24" height="6" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/><rect x="11" y="213" width="14" height="3" rx="1.5" class="ColorScheme-ButtonFocus" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="hover-bottomright"><path d="M30 210 L36.0 210 A6.0 6.0 0 0 1 30 216.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<rect id="hover-hint-top-margin" x="60" y="180" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hover-hint-bottom-margin" x="80" y="180" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hover-hint-left-margin" x="100" y="180" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hover-hint-right-margin" x="120" y="180" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<g id="attention-topleft"><path d="M6 246 L0.0 246 A6.0 6.0 0 0 1 6 240.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="attention-top"><rect x="6" y="240" width="24" height="6" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="attention-topright"><path d="M30 246 L36.0 246 A6.0 6.0 0 0 0 30 240.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="attention-left"><rect x="0" y="246" width="6" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="attention-center"><rect x="6" y="246" width="24" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="attention-right"><rect x="30" y="246" width="6" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="attention-bottomleft"><path d="M6 270 L0.0 270 A6.0 6.0 0 0 0 6 276.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<g id="attention-bottom"><rect x="6" y="270" width="24" height="6" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/><rect x="11" y="273" width="14" height="3" rx="1.5" class="ColorScheme-ButtonFocus" fill="currentColor" fill-opacity="1.0"/></g>
+<g id="attention-bottomright"><path d="M30 270 L36.0 270 A6.0 6.0 0 0 1 30 276.0 Z" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.6"/></g>
+<rect id="attention-hint-top-margin" x="60" y="240" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="attention-hint-bottom-margin" x="80" y="240" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="attention-hint-left-margin" x="100" y="240" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="attention-hint-right-margin" x="120" y="240" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-stretch-borders" x="390" y="390" width="4" height="4" fill-opacity="0"/>
+</svg>

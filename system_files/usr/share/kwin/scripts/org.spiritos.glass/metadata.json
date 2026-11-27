@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Spirit OS" }],
+        "Description": "Makes every window translucent; spiritblur frosts what is behind",
+        "EnabledByDefault": true,
+        "Id": "org.spiritos.glass",
+        "License": "GPL-3.0-or-later",
+        "Name": "Spirit Glass Windows",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "KWin/Script",
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

@@ -1,0 +1,21 @@
+[Unit]
+Description=Spirit OS Setup
+Requires=spirit-medium.service
+After=spirit-medium.service systemd-user-sessions.service systemd-logind.service dbus.service NetworkManager.service plymouth-quit.service
+Conflicts=getty@tty1.service kmsconvt@tty1.service
+
+[Service]
+ExecStart=/usr/bin/cage -s -- /usr/lib/spirit-os/setup/main.py --install
+Restart=on-failure
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+# Plain software drawing works on every graphics card.
+Environment=XDG_SESSION_TYPE=wayland WLR_RENDERER=pixman QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software HOME=/root

@@ -1,0 +1,8 @@
+# Only what the image build needs; never disks or test credentials.
+*
+!build_files
+!system_files
+!setup
+!Containerfile
+!.containerignore
+**/__pycache__

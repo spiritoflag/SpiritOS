@@ -1,0 +1,27 @@
+
+/* Spirit OS: window buttons of GTK 3 programs as on the rest of the desktop:
+   wide, square, red close. The colors come from colors.css (written by KDE). */
+headerbar button.titlebutton,
+.titlebar button.titlebutton {
+  min-width: 46px;
+  min-height: 30px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -gtk-icon-shadow: none;
+}
+/* Breeze hides the icons and paints its own round ones as background; ours are
+   the plain icons, in the text color. */
+headerbar button.titlebutton image,
+.titlebar button.titlebutton image { color: inherit; -gtk-icon-shadow: none; }
+headerbar button.titlebutton:hover,
+.titlebar button.titlebutton:hover { background-color: alpha(currentColor, 0.08); }
+headerbar button.titlebutton:active,
+.titlebar button.titlebutton:active { background-color: alpha(currentColor, 0.05); }
+headerbar button.titlebutton.close:hover,
+.titlebar button.titlebutton.close:hover,
+headerbar button.titlebutton.close:active,
+.titlebar button.titlebutton.close:active { background-color: #c42b1c; color: #ffffff; }

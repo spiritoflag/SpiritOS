@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# NVIDIA: run a game with the newest DLSS instead of the one it ships (what
+# CachyOS calls dlss-swapper). Steam launch option:
+#   spirit-dlss %command%
+# Values already set in the environment win. No effect on AMD and Intel.
+[[ $# -gt 0 ]] || { echo "usage: spirit-dlss COMMAND [ARGS...]" >&2; exit 2; }
+: "${PROTON_ENABLE_NGX_UPDATER:=1}"
+export PROTON_ENABLE_NGX_UPDATER
+# Super Resolution, Ray Reconstruction, Frame Generation
+for f in SR RR FG; do
+    v=DXVK_NVAPI_DRS_NGX_DLSS_${f}_OVERRIDE
+    export "$v=${!v:-on}"
+done
+for f in SR RR; do
+    v=DXVK_NVAPI_DRS_NGX_DLSS_${f}_OVERRIDE_RENDER_PRESET_SELECTION
+    export "$v=${!v:-render_preset_latest}"
+done
+exec "$@"

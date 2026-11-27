@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<defs><style type="text/css" id="current-color-scheme">
+.ColorScheme-Background { color:#f3f6fb; }
+.ColorScheme-Text { color:#1b1b1f; }
+.ColorScheme-ButtonFocus { color:#0a6cff; }
+.ColorScheme-ButtonBackground { color:#fbfcfe; }
+</style></defs>
+<g id="topleft"><rect x="0" y="0" width="4" height="4" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.85"/><rect x="0" y="0" width="4" height="1" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<g id="top"><rect x="4" y="0" width="24" height="4" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.85"/><rect x="4" y="0" width="24" height="1" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<g id="topright"><rect x="28" y="0" width="4" height="4" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.85"/><rect x="28" y="0" width="4" height="1" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.45"/></g>
+<g id="left"><rect x="0" y="4" width="4" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.85"/></g>
+<g id="center"><rect x="4" y="4" width="24" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.85"/></g>
+<g id="right"><rect x="28" y="4" width="4" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.85"/></g>
+<g id="bottomleft"><rect x="0" y="28" width="4" height="4" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.85"/></g>
+<g id="bottom"><rect x="4" y="28" width="24" height="4" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.85"/></g>
+<g id="bottomright"><rect x="28" y="28" width="4" height="4" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.85"/></g>
+<g id="mask-topleft"><rect x="100" y="0" width="4" height="4" fill="#000"/></g>
+<g id="mask-top"><rect x="104" y="0" width="24" height="4" fill="#000"/></g>
+<g id="mask-topright"><rect x="128" y="0" width="4" height="4" fill="#000"/></g>
+<g id="mask-left"><rect x="100" y="4" width="4" height="24" fill="#000"/></g>
+<g id="mask-center"><rect x="104" y="4" width="24" height="24" fill="#000"/></g>
+<g id="mask-right"><rect x="128" y="4" width="4" height="24" fill="#000"/></g>
+<g id="mask-bottomleft"><rect x="100" y="28" width="4" height="4" fill="#000"/></g>
+<g id="mask-bottom"><rect x="104" y="28" width="24" height="4" fill="#000"/></g>
+<g id="mask-bottomright"><rect x="128" y="28" width="4" height="4" fill="#000"/></g>
+<rect id="hint-top-margin" x="0" y="120" width="4" height="3" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-bottom-margin" x="20" y="120" width="4" height="3" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-left-margin" x="40" y="120" width="3" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-right-margin" x="60" y="120" width="3" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-stretch-borders" x="390" y="390" width="4" height="4" fill-opacity="0"/>
+</svg>

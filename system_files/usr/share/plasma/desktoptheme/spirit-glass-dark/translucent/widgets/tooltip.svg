@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<defs><style type="text/css" id="current-color-scheme">
+.ColorScheme-Background { color:#f3f6fb; }
+.ColorScheme-Text { color:#1b1b1f; }
+.ColorScheme-ButtonFocus { color:#0a6cff; }
+.ColorScheme-ButtonBackground { color:#fbfcfe; }
+</style></defs>
+<g id="topleft"><path d="M8 8 L0.0 8 A8.0 8.0 0 0 1 8 0.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M8 8 L0.0 8 A8.0 8.0 0 0 1 8 0.0 Z M8 8 L1 8 A7 7 0 0 1 8 1 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="top"><rect x="8" y="0" width="24" height="8" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="8" y="0" width="24" height="1" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="topright"><path d="M32 8 L40.0 8 A8.0 8.0 0 0 0 32 0.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M32 8 L40.0 8 A8.0 8.0 0 0 0 32 0.0 Z M32 8 L39 8 A7 7 0 0 0 32 1 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="left"><rect x="0" y="8" width="8" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="0" y="8" width="1" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="center"><rect x="8" y="8" width="24" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/></g>
+<g id="right"><rect x="32" y="8" width="8" height="24" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="39" y="8" width="1" height="24" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="bottomleft"><path d="M8 32 L0.0 32 A8.0 8.0 0 0 0 8 40.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M8 32 L0.0 32 A8.0 8.0 0 0 0 8 40.0 Z M8 32 L1 32 A7 7 0 0 0 8 39 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="bottom"><rect x="8" y="32" width="24" height="8" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><rect x="8" y="39" width="24" height="1" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="bottomright"><path d="M32 32 L40.0 32 A8.0 8.0 0 0 1 32 40.0 Z" class="ColorScheme-Background" fill="currentColor" fill-opacity="0.86"/><path d="M32 32 L40.0 32 A8.0 8.0 0 0 1 32 40.0 Z M32 32 L39 32 A7 7 0 0 1 32 39 Z" fill-rule="evenodd" class="ColorScheme-ButtonBackground" fill="currentColor" fill-opacity="0.5"/></g>
+<g id="mask-topleft"><path d="M108 8 L100.0 8 A8.0 8.0 0 0 1 108 0.0 Z" fill="#000"/></g>
+<g id="mask-top"><rect x="108" y="0" width="24" height="8" fill="#000"/></g>
+<g id="mask-topright"><path d="M132 8 L140.0 8 A8.0 8.0 0 0 0 132 0.0 Z" fill="#000"/></g>
+<g id="mask-left"><rect x="100" y="8" width="8" height="24" fill="#000"/></g>
+<g id="mask-center"><rect x="108" y="8" width="24" height="24" fill="#000"/></g>
+<g id="mask-right"><rect x="132" y="8" width="8" height="24" fill="#000"/></g>
+<g id="mask-bottomleft"><path d="M108 32 L100.0 32 A8.0 8.0 0 0 0 108 40.0 Z" fill="#000"/></g>
+<g id="mask-bottom"><rect x="108" y="32" width="24" height="8" fill="#000"/></g>
+<g id="mask-bottomright"><path d="M132 32 L140.0 32 A8.0 8.0 0 0 1 132 40.0 Z" fill="#000"/></g>
+<rect id="hint-top-margin" x="0" y="120" width="4" height="6" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-bottom-margin" x="20" y="120" width="4" height="6" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-left-margin" x="40" y="120" width="6" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-right-margin" x="60" y="120" width="6" height="4" fill="#f0f" fill-opacity="0"/>
+<rect id="hint-stretch-borders" x="390" y="390" width="4" height="4" fill-opacity="0"/>
+</svg>

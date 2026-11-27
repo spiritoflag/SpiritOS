@@ -1,0 +1,6 @@
+#!/usr/bin/bash
+# "Install Spirit OS" on the live desktop: Setup, as root, on this desktop.
+set -euo pipefail
+[[ -d /run/spirit/store/overlay-images ]] || { echo "Setup runs only from the installation medium." >&2; exit 1; }
+exec sudo -n /usr/bin/env WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+    QT_QPA_PLATFORM=wayland HOME=/root /usr/lib/spirit-os/setup/main.py --install

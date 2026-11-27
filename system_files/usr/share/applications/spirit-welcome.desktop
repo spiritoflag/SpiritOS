@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+Comment=First steps, apps to install and quick settings
+Exec=spirit-welcome
+Icon=spirit-os
+Terminal=false
+Categories=System;Settings;
+Keywords=welcome;apps;install;start;hello;

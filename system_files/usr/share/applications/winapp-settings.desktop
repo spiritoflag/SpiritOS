@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Compatibility Settings
+Comment=Windows version, drives, graphics and audio for Windows programs
+Exec=winapp settings
+Icon=wine
+Terminal=false
+Categories=Settings;
+Keywords=wine;windows;compatibility;

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Run a game with the "performance" power profile and the screen kept awake.
+# Steam launch option, or command prefix in Lutris:
+#   game-performance %command%
+# GAME_PERFORMANCE_SCREENSAVER_ON=1 lets the screen turn off as usual.
+#
+# A helper beside the game asks for both and the system drops them when the
+# helper's D-Bus connection closes, so a crash cannot leave them on and several
+# games can run at once. The profile also switches a sched-ext scheduler, if
+# one was enabled, to its gaming mode and back (done by TuneD as root; calling
+# scxctl here would ask for a password).
+[[ $# -gt 0 ]] || { echo "usage: game-performance COMMAND [ARGS...]" >&2; exit 2; }
+
+# Steam's overlay and library paths are for the game, not for the helper. The
+# helper starts detached: the game neither waits for it nor sees it as a child.
+env -u LD_PRELOAD -u LD_LIBRARY_PATH \
+    setsid --fork /usr/bin/python3 -I /usr/lib/spirit-os/game-hold "$$" \
+    </dev/null >/dev/null 2>&1 || true
+
+# The game takes over this process: its exit status and signals are untouched.
+exec "$@"

@@ -1,0 +1,51 @@
+#!/usr/bin/bash
+# Prepares Spirit OS started from the installation medium (see
+# spirit-medium-generator): the system to install, and in "live" mode the
+# user "spirit" with the password "spirit".
+set -euo pipefail
+mode=""
+read -r -a cmdline </proc/cmdline
+for arg in "${cmdline[@]}"; do
+    case "$arg" in spirit.mode=*) mode="${arg#spirit.mode=}" ;; esac
+done
+[[ $mode == install || $mode == live ]] || exit 0
+[[ -d /run/spirit/store/overlay-images ]] || { echo "not started from the medium" >&2; exit 1; }
+
+# The image to install, read-only, where podman finds it.
+mkdir -p /usr/lib/containers/storage
+mountpoint -q /usr/lib/containers/storage || mount --bind -o ro /run/spirit/store /usr/lib/containers/storage
+mkdir -p /etc/containers
+printf '[storage]\ndriver = "overlay"\n[storage.options]\nadditionalimagestores = ["/usr/lib/containers/storage"]\n' \
+    >/etc/containers/storage.conf
+# podman cannot keep its own files on the memory overlay of the root.
+for d in /var/lib/containers /var/tmp; do
+    mkdir -p "$d"
+    mountpoint -q "$d" || mount -t tmpfs -o mode=1777,size=50% tmpfs "$d"
+done
+chmod 0700 /var/lib/containers
+hostnamectl set-hostname --transient spirit-live 2>/dev/null || hostname spirit-live
+
+[[ $mode == live ]] || exit 0
+mkdir -p /var/home /var/lib/spirit-os
+touch /var/lib/spirit-os/oobe-done
+if ! id spirit >/dev/null 2>&1; then
+    groups=wheel
+    # gamemode is in /usr/lib/group (nss-altfiles), where useradd does not look.
+    if ! grep -q '^gamemode:' /etc/group && grep -q '^gamemode:' /usr/lib/group 2>/dev/null; then
+        grep '^gamemode:' /usr/lib/group >>/etc/group
+        grep -q '^gamemode:' /etc/gshadow 2>/dev/null || echo 'gamemode:!::' >>/etc/gshadow
+    fi
+    grep -q '^gamemode:' /etc/group && groups+=,gamemode
+    useradd --create-home --comment Spirit --groups "$groups" --shell /bin/bash spirit
+    echo 'spirit:spirit' | chpasswd
+fi
+# Only in memory, only on the medium: the live user may start Setup.
+printf 'spirit ALL=(ALL) NOPASSWD: ALL\n' >/run/spirit/sudoers
+install -m 0440 /run/spirit/sudoers /etc/sudoers.d/zz-spirit-live
+mkdir -p /etc/plasmalogin.conf.d
+printf '[Autologin]\nUser=spirit\nSession=plasma\n' >/etc/plasmalogin.conf.d/zz-spirit-live.conf
+desk=/var/home/spirit/Desktop
+mkdir -p "$desk"
+install -m 0755 /usr/share/spirit-os/spirit-install.desktop "$desk/Install Spirit OS.desktop"
+install -m 0644 /usr/share/spirit-os/spirit-install.desktop /usr/share/applications/spirit-install.desktop
+chown -R spirit:spirit /var/home/spirit

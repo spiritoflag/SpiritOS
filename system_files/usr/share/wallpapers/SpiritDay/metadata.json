@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Spirit OS" }],
+        "Id": "SpiritDay",
+        "License": "CC-BY-SA-4.0",
+        "Name": "SpiritDay"
+    }
+}

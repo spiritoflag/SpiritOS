@@ -1,0 +1,12 @@
+[Unit]
+Description=Assign Windows drive letters to mounted disks
+PartOf=graphical-session.target
+ConditionUser=!@system
+
+[Service]
+ExecStart=/usr/bin/spirit-drives --watch
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=plasma-workspace.target

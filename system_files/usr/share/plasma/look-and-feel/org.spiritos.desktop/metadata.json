@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "Spirit OS" }],
+        "Description": "Frosted glass, centered taskbar and Start menu",
+        "Id": "org.spiritos.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "Spirit Glass",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

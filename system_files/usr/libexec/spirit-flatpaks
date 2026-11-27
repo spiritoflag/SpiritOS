@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# First boot with a usable network: install the rest from Flathub.
+# Flatpaks live in /var, so they cannot be part of the read-only system image.
+# Any failure exits non-zero; systemd tries again later, up to once an hour.
+set -euo pipefail
+apps=(
+    io.github.benjamimgois.goverlay
+)
+need_gib=6
+done_file=/var/lib/spirit-os/flatpaks-done
+
+later() { echo "Not now: $1"; exit 75; }
+
+# Flatpak programs may read the user's GTK colors and window buttons, like the others.
+flatpak override --system --filesystem=xdg-config/gtk-3.0:ro --filesystem=xdg-config/gtk-4.0:ro
+
+nm() { busctl --system get-property org.freedesktop.NetworkManager \
+    /org/freedesktop/NetworkManager org.freedesktop.NetworkManager "$1"; }
+
+# Without NetworkManager there is nothing to ask, so just try.
+if connectivity=$(nm Connectivity 2>/dev/null); then
+    # 1 none, 2 captive portal, 3 limited; 0 (unknown) and 4 (full) may work.
+    [[ $connectivity != "u "[123] ]] || later "no internet connection"
+    # 1 metered, 3 guessed as metered (for example a phone hotspot)
+    [[ $(nm Metered 2>/dev/null) != "u "[13] ]] || later "connection is metered"
+fi
+
+mkdir -p /var/lib/flatpak
+free_gib=$(( $(df --output=avail -k /var/lib/flatpak | tail -n 1) / 1048576 ))
+(( free_gib >= need_gib )) || later "only $free_gib GiB free, $need_gib needed"
+
+flatpak remote-add --system --if-not-exists flathub \
+    /etc/flatpak/remotes.d/flathub.flatpakrepo
+# Try every app even if one fails.
+failed=0
+for app in "${apps[@]}"; do
+    flatpak info --system "$app" >/dev/null 2>&1 ||
+        flatpak install --system --noninteractive flathub "$app" || failed=1
+done
+(( failed == 0 )) || later "some apps failed to install"
+mkdir -p "${done_file%/*}"
+touch "$done_file"

@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Spirit OS" }],
+        "Description": "Frosted glass Plasma style",
+        "Id": "spirit-glass",
+        "License": "GPL-3.0-or-later",
+        "Name": "Spirit Glass",
+        "Version": "1.1"
+    },
+    "X-Plasma-API": "5.0"
+}

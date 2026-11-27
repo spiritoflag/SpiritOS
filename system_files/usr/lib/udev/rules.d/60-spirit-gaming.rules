@@ -1,0 +1,5 @@
+# The base sets kyber for NVMe and bfq for hard disks and SD cards
+# (60-schedulers.rules, 60-block-scheduler.rules). It also picks kyber for SATA
+# SSDs; their single slow queue suits mq-deadline better, as on CachyOS.
+# Runs after the base's files because of its name; matches whole disks only.
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"

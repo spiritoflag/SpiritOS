@@ -1,0 +1,13 @@
+[Unit]
+Description=Mount the data partitions of internal disks
+After=local-fs.target systemd-tmpfiles-setup.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/spirit-mount-drives
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

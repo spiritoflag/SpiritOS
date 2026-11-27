@@ -1,0 +1,127 @@
+#!/usr/bin/python3
+"""Mounts the data partitions of internal disks at boot, as Windows does, under
+/run/media/system; spirit-drives then gives them letters (D:, E:, ...).
+
+Replaces ublue-os-media-automount, which leaves out NTFS, exFAT and FAT32.
+USB disks stay with the desktop, encrypted disks and those in fstab are left alone.
+"""
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+BASE = pathlib.Path("/run/media/system")
+SAFE = "nosuid,nodev"
+# These file systems have no owners of their own: the first account owns the files.
+OWNER = f"{SAFE},noatime,uid=1000,gid=1000,umask=022"
+TYPES = {
+    "ntfs": ("ntfs3", OWNER),
+    "exfat": ("exfat", OWNER),
+    "vfat": ("vfat", OWNER + ",utf8"),
+    "ext4": ("ext4", f"{SAFE},noatime,errors=remount-ro"),
+    "btrfs": ("btrfs", f"{SAFE},noatime,compress-force=zstd:1"),
+}
+OURS = {"root", "boot", "EFI-SYSTEM"}
+
+
+def out(*cmd):
+    return subprocess.run(cmd, capture_output=True, text=True).stdout
+
+
+def wanted(d, fstab):
+    """Why a partition is not mounted, or None."""
+    if d["type"] != "part" or d["fstype"] not in TYPES:
+        return "not a data partition"
+    if any(d["mountpoints"]):
+        return "already mounted"
+    if d["hotplug"] or d["rm"] or d["tran"] == "usb":
+        return "removable"
+    if d["partlabel"] in OURS:
+        return "part of the system"
+    if {d["uuid"], d["partuuid"], d["name"]} & fstab:
+        return "in fstab"
+    if "UDISKS_IGNORE=1" in out("udevadm", "info", "--query=property", d["name"]).splitlines():
+        return "reserved or recovery"
+    if d["fstype"] in ("ext4", "btrfs") and not (d["label"] or d["partlabel"]):
+        return "another system's, no label"
+    return None
+
+
+def mount(dev, where, fs, options):
+    r = subprocess.run(["mount", "-t", fs, "-o", options, dev, str(where)], capture_output=True, text=True)
+    if r.returncode:
+        print(f"{dev}: {fs} ({options}): {r.stderr.strip()}", flush=True)
+    return r.returncode == 0
+
+
+def hibernated(where):
+    """Windows that is hibernated or used "fast startup" still holds its file
+    systems open: writing to them would damage them."""
+    for f in where.iterdir():
+        if f.name.lower() == "hiberfil.sys" and f.is_file():
+            with f.open("rb") as h:
+                return h.read(4).lower() in (b"hibr", b"rstr", b"hord")
+    return False
+
+
+def mount_ntfs(dev, where, fs, options):
+    if not mount(dev, where, fs, options + ",ro"):
+        return False
+    if hibernated(where):
+        print(f"{dev}: Windows is hibernated, read-only", flush=True)
+        return True
+    subprocess.run(["umount", str(where)], check=True)
+    # A volume that was not closed cleanly cannot be written to.
+    return mount(dev, where, fs, options) or mount(dev, where, fs, options + ",ro")
+
+
+def folder(d):
+    name = re.sub(r"[^\w .()+-]", "", d["label"] or "").strip(" .")[:60] or "Local Disk"
+    for n in ["", *(f" {i}" for i in range(2, 50))]:
+        where = BASE / (name + n)
+        try:
+            where.mkdir(parents=True)
+            return where
+        except FileExistsError:
+            if not os.path.ismount(where) and not any(where.iterdir()):
+                return where
+    raise RuntimeError(f"no folder for {d['name']}")
+
+
+def main():
+    subprocess.run(["udevadm", "settle", "--timeout=20"])
+    fstab = set()
+    for f in json.loads(out("findmnt", "-s", "--json", "-o", "SOURCE,UUID,PARTUUID") or '{"filesystems": []}')["filesystems"]:
+        fstab |= {re.sub(r"^\w+=", "", str(v)) for v in f.values() if v}
+    found = json.loads(out("lsblk", "--json", "--paths", "--list", "-o",
+                           "NAME,PKNAME,FSTYPE,TYPE,HOTPLUG,RM,TRAN,MOUNTPOINTS,LABEL,PARTLABEL,UUID,PARTUUID"))["blockdevices"]
+    buses = {d["name"]: d["tran"] for d in found if d["type"] == "disk"}
+    # The system's own disk first: its data partition is D:.
+    system = {d["pkname"] for d in found if "/boot" in d["mountpoints"]}
+    for d in sorted(found, key=lambda d: d["pkname"] not in system):
+        if d["type"] == "part" and not d["tran"]:  # only the disk knows its bus
+            d["tran"] = buses.get(d["pkname"])
+        why = wanted(d, fstab)
+        if why:
+            print(f"{d['name']}: skipped, {why}", flush=True)
+            continue
+        fs, options = TYPES[d["fstype"]]
+        where = folder(d)
+        try:
+            ok = (mount_ntfs if d["fstype"] == "ntfs" else mount)(d["name"], where, fs, options)
+        except OSError as e:
+            print(f"{d['name']}: {e}", flush=True)
+            subprocess.run(["umount", str(where)], capture_output=True)
+            ok = False
+        if ok:
+            print(f"{d['name']}: {where}", flush=True)
+        else:
+            where.rmdir()
+
+
+if __name__ == "__main__":
+    if os.getuid() != 0:
+        sys.exit("must run as root")
+    main()
