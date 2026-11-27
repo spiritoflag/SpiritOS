@@ -204,9 +204,8 @@
             <h2>Speaks your language</h2>
             <p class="lead-sm">
                 Pick your language on the first page of Setup and the installed system starts in it, with your
-                keyboard layout. In the AMD / Intel edition, Setup, the Welcome window, the desktop and Firefox are
-                all translated; the NVIDIA edition gets the same with its next release. The desktop speaks 45 more
-                languages on top.
+                keyboard layout. Setup, the Welcome window, the desktop and Firefox are all translated, in both
+                editions. The desktop speaks 45 more languages on top.
             </p>
         </div>
         <ul class="langs" aria-label="Languages">

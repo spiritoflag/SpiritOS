@@ -53,14 +53,14 @@ English (US and UK), Română, Deutsch, Français, Español, Italiano,
 Português (Portugal and Brasil), Nederlands, Polski, Čeština, Magyar, Svenska,
 Dansk, Suomi, Norsk bokmål, Türkçe, Ελληνικά, Українська and Български.
 
-| Part | AMD / Intel edition | NVIDIA edition |
-|---|---|---|
-| Desktop, File Explorer, Settings and KDE apps | All 21 languages | All 21 languages |
-| Setup and the first-start questions | All 21 languages | English and Romanian; the other languages see these screens in English |
-| Welcome window | All 21 languages | English |
-| Firefox | In your language from the start | English at first; add your language in Firefox → Settings → *Language* |
+Both editions are translated the same way:
 
-The NVIDIA edition gets the same translations with its next release.
+| Part | Languages |
+|---|---|
+| Desktop, File Explorer, Settings and KDE apps | All 21 |
+| Setup and the first-start questions | All 21 |
+| Welcome window | All 21 |
+| Firefox | All 21, in your language from the start |
 
 The desktop and KDE apps also speak 45 more languages (66 in all, including
 Russian, Japanese, Chinese, Korean, Arabic and Hindi). Switch to one in

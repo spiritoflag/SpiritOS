@@ -35,8 +35,8 @@ return [
             'for' => 'NVIDIA GeForce GTX 16 series, RTX 20 series and newer',
             'file' => env('SPIRIT_NVIDIA_FILE', 'SpiritOS-nvidia.iso'),
             'url' => env('SPIRIT_NVIDIA_URL'),
-            'size' => (int) env('SPIRIT_NVIDIA_SIZE', 7614846976),
-            'sha256' => env('SPIRIT_NVIDIA_SHA256', 'd6e689b5a81a48325dff2644cd8be276e83468c4e9d369690308000b50a896dd'),
+            'size' => (int) env('SPIRIT_NVIDIA_SIZE', 7658231808),
+            'sha256' => env('SPIRIT_NVIDIA_SHA256', '46909687a16b3a712021f505c4ce5ba2b1e02c56abfd32adb3e10ab9a68c39f9'),
         ],
     ],
 
