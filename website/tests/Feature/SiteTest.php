@@ -16,6 +16,11 @@ class SiteTest extends TestCase
             ->assertSee('id="community"', false)
             ->assertSee('id="download"', false)
             ->assertSee('https://bazzite.gg', false)
+            ->assertSee('https://opencollective.com/bazzite-us', false)
+            ->assertSee('https://opencollective.com/bazzite-eu', false)
+            ->assertSee('https://github.com/cptcracksparrow/SpiritOS', false)
+            ->assertSee('Speaks your language')
+            ->assertSee('Українська')
             ->assertDontSee('Our team')
             ->assertDontSee('Press &amp;', false)
             ->assertDontSee('Project News');

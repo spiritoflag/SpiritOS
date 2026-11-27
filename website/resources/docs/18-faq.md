@@ -44,6 +44,7 @@ it cannot break. Use the Store, Homebrew or Distrobox. See
 Spirit OS itself sends no diagnostic data. Apps you install have their own
 policies.
 
+{#languages}
 **What languages are available?**
 On the first page of Setup you choose one of 21 languages, and the installed
 system starts in that language, with its keyboard layout:

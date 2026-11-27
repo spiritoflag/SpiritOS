@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ isset($title) ? $title.' – Spirit OS' : 'Spirit OS – Gaming with the comfort of Windows, the freedom of Linux' }}</title>
-    <meta name="description" content="{{ $description ?? 'Spirit OS is a free gaming operating system that looks and works like Windows 11, runs Windows programs with a double-click, and is built on Bazzite.' }}">
+    <meta name="description" content="{{ $description ?? 'Spirit OS is a free and open-source gaming operating system that looks and works like Windows 11, runs Windows programs with a double-click, and is built on Bazzite.' }}">
     <meta name="theme-color" content="#0a0f1f">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ @filemtime(public_path('css/site.css')) }}">
@@ -42,7 +42,8 @@
                 <img src="{{ asset('img/logo.svg') }}" alt="" width="26" height="26">
                 <span>Spirit OS</span>
             </a>
-            <p class="muted">Gaming with the comfort of Windows and the freedom of Linux.</p>
+            <p class="muted">Gaming with the comfort of Windows and the freedom of Linux.
+                Free and open source, under the <a href="{{ route('docs', 'source-code') }}">GPL 3.0</a>.</p>
             <p class="powered">
                 Powered by <a href="https://bazzite.gg" rel="noopener">Bazzite</a>,
                 made by the <a href="https://universal-blue.org" rel="noopener">Universal Blue</a> community.

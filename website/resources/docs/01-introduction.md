@@ -32,6 +32,10 @@ app and automatic rebuilding on every new Bazzite release.
   `C:\Users\you\Documents` work in File Explorer and the terminal.
 - **Always current.** When Bazzite publishes an update, your Spirit OS builds
   itself again on top of it during the night.
+- **In your language.** Choose one of 21 languages when you install; see the
+  [FAQ](faq#languages) for what each edition translates.
+- **Free and open source.** Under the GPL 3.0; the code is on
+  [GitHub](https://github.com/cptcracksparrow/SpiritOS). See [Source code](source-code).
 
 ## Editions
 

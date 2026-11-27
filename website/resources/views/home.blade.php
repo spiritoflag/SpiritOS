@@ -6,7 +6,7 @@
 {{-- Hero --}}
 <section class="hero" style="--hero: url('{{ asset('img/night.webp') }}')">
     <div class="wrap hero-inner">
-        <p class="eyebrow"><img src="{{ asset('img/logo.svg') }}" alt="" width="18" height="18"> Free &middot; Based on Bazzite</p>
+        <p class="eyebrow"><img src="{{ asset('img/logo.svg') }}" alt="" width="18" height="18"> Free &amp; open source &middot; Based on Bazzite</p>
         <h1>Gaming with the comfort of Windows.<br><span class="grad">The freedom of Linux.</span></h1>
         <p class="lead">
             Spirit OS looks and works like Windows 11, opens your Windows programs with a double-click,
@@ -196,6 +196,28 @@
     </div>
 </section>
 
+{{-- Languages --}}
+<section class="band">
+    <div class="wrap">
+        <div class="center-head">
+            <p class="kicker">Languages</p>
+            <h2>Speaks your language</h2>
+            <p class="lead-sm">
+                Pick your language on the first page of Setup and the installed system starts in it, with your
+                keyboard layout. In the AMD / Intel edition, Setup, the Welcome window, the desktop and Firefox are
+                all translated; the NVIDIA edition gets the same with its next release. The desktop speaks 45 more
+                languages on top.
+            </p>
+        </div>
+        <ul class="langs" aria-label="Languages">
+            @foreach (['English', 'Română', 'Deutsch', 'Français', 'Español', 'Italiano', 'Português', 'Português (Brasil)', 'Nederlands', 'Polski', 'Čeština', 'Magyar', 'Svenska', 'Dansk', 'Suomi', 'Norsk bokmål', 'Türkçe', 'Ελληνικά', 'Українська', 'Български'] as $language)
+                <li class="glass">{{ $language }}</li>
+            @endforeach
+        </ul>
+        <a class="link-arrow centered" href="{{ route('docs', 'faq') }}#languages">Languages in each edition</a>
+    </div>
+</section>
+
 {{-- Community & Docs --}}
 <section class="band" id="community">
     <div class="wrap">
@@ -222,6 +244,7 @@
         </div>
 
         @if ($community)
+            <p class="center muted community-note">Spirit OS is free and open source. Report problems, follow the work or help build it:</p>
             <div class="pills">
                 @foreach (['discord' => 'Discord', 'forum' => 'Forum', 'reddit' => 'Reddit', 'source' => 'Source code'] as $key => $label)
                     @isset($community[$key])
@@ -255,7 +278,7 @@
         <div class="center-head">
             <p class="kicker">Download</p>
             <h2>Get Spirit OS</h2>
-            <p class="lead-sm">Free. Version {{ config('spirit.version') }}, based on {{ config('spirit.base') }}.</p>
+            <p class="lead-sm">Free and open source. Version {{ config('spirit.version') }}, based on {{ config('spirit.base') }}.</p>
         </div>
 
         <div class="picker glass">

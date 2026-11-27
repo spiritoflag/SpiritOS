@@ -142,7 +142,12 @@ p { margin: 0 0 1em; }
 .tabs button[aria-selected="true"] { background: var(--grad); color: #fff; }
 .tab-panel p { min-height: 5.2em; }
 
+/* Languages */
+.langs { list-style: none; padding: 0; margin: 0 auto; max-width: 980px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.langs li { padding: 8px 16px; border-radius: 999px; font-weight: 500; }
+
 /* Community */
+.community-note { margin: 32px 0 0; }
 .pills { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
 .bazzite { margin-top: 28px; padding: 28px 32px; display: flex; gap: 24px; align-items: center; justify-content: space-between; }
 .bazzite p { color: var(--dim); margin: 0; max-width: 75ch; }
