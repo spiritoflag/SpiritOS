@@ -239,11 +239,16 @@ def prepare_region(row, passphrase=""):
     disk = r["disk"]
     if r["kind"] in ("disk", "empty"):
         for d in _lsblk(disk):
-            for c in [d, *d.get("children", [])]:
+            # Partitions first, the disk last: wiping the disk's table makes the
+            # kernel drop its partitions, so they would be gone when their turn came.
+            parts = [*d.get("children", []), d]
+            for c in parts:
                 for m in c.get("mountpoints") or []:
                     if m:
                         run("umount", m)
-                run("wipefs", "-a", c["path"])
+            for c in parts:
+                if pathlib.Path(c["path"]).exists():
+                    run("wipefs", "-a", c["path"])
         # No settling between the two: -o alone also replaces a broken table.
         subprocess.run(["sgdisk", "-Z", disk], capture_output=True)
         run("sgdisk", "-o", disk)
