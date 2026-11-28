@@ -335,6 +335,11 @@ class Backend(QObject):
         finally:
             stop.set()
         self.report(percent=96, step="finishing")
+        disks.windows_menu(parts["boot"])
+        try:
+            disks.boot_entry(parts["EFI-SYSTEM"])
+        except Exception:  # the disk still starts from the computer's boot menu (F12 and similar)
+            traceback.print_exc()
         self._settings(root, layout, variant)
         self.report(percent=100, state="done")
 
@@ -356,6 +361,10 @@ class Backend(QObject):
                     print("label:", e, flush=True)
             write(etc / "locale.conf", f"LANG={self._lang}.UTF-8\n", etc / "os-release" if (etc / "os-release").is_file() else etc / "fstab")
             write(etc / "vconsole.conf", f"XKBLAYOUT={layout}\nXKBVARIANT={variant}\nKEYMAP=us\n", etc / "fstab")
+            if disks.has_windows():
+                # Windows keeps the computer's clock in local time: so does Spirit OS
+                # next to it, or one of the two would always show the wrong hour.
+                write(etc / "adjtime", "0.0 0 0.0\n0\nLOCAL\n", etc / "fstab")
             self._copy_networks(etc)
             state = base / "var/lib/spirit-os"
             state.mkdir(parents=True, exist_ok=True)

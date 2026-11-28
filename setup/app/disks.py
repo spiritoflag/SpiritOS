@@ -277,3 +277,89 @@ def prepare_region(row, passphrase=""):
     run("mkfs.btrfs", "-q", "-f", "-L", "root", paths["root"])
     run("udevadm", "settle")
     return paths
+
+
+# --- starting the new system, next to Windows ---
+
+def _efi():
+    return pathlib.Path("/sys/firmware/efi/efivars").is_dir()
+
+
+def _entries():
+    """The firmware's boot menu: ({number: line}, [order])."""
+    out = subprocess.run(["efibootmgr", "-v"], capture_output=True, text=True).stdout
+    entries = {m[1].upper(): m[0] for m in re.finditer(r"(?im)^boot([0-9a-f]{4})\*?\s.*$", out)}
+    order = re.search(r"(?im)^bootorder:\s*([0-9a-f,]*)", out)
+    return entries, [o.upper() for o in (order[1].split(",") if order and order[1] else [])]
+
+
+def has_windows():
+    """Windows Boot Manager in the firmware's boot menu."""
+    return _efi() and any("windows boot manager" in line.lower() for line in _entries()[0].values())
+
+
+def boot_entry(esp):
+    """Puts the new system first in the firmware's boot menu. bootc tries this too,
+    but from inside its container it may not reach the firmware's variables, and on
+    a disk that also has Windows nothing else would ever start it."""
+    if not _efi():
+        return
+    part = pathlib.Path(esp).resolve()
+    number = int(pathlib.Path("/sys/class/block", part.name, "partition").read_text())
+    disk = "/dev/" + pathlib.Path("/sys/class/block", part.name).resolve().parent.name
+    guid = run("blkid", "-s", "PARTUUID", "-o", "value", str(part)).strip().lower()
+    loader = None
+    mnt = pathlib.Path("/run/spirit/esp")
+    mnt.mkdir(parents=True, exist_ok=True)
+    run("mount", "-o", "ro", str(part), str(mnt))
+    try:
+        for f in ("EFI/fedora/shimx64.efi", "EFI/fedora/grubx64.efi"):
+            if (mnt / f).is_file():
+                loader = "\\" + f.replace("/", "\\")
+                break
+    finally:
+        run("umount", str(mnt))
+    if loader is None:
+        raise RuntimeError("the boot loader was not installed")
+    entries, order = _entries()
+    ours = [n for n, line in entries.items() if guid and guid in line.lower()]
+    if not ours:
+        run("efibootmgr", "-q", "-c", "-d", disk, "-p", str(number), "-L", "Spirit OS", "-l", loader)
+        entries, order = _entries()
+        ours = [n for n, line in entries.items() if guid and guid in line.lower()]
+    if not ours:
+        raise RuntimeError("the computer did not keep the Spirit OS boot entry")
+    new = ours[:1] + [o for o in order if o != ours[0]]
+    if new != order:
+        run("efibootmgr", "-q", "-o", ",".join(new))
+
+
+# Shown in the boot menu next to Spirit OS when the computer has Windows. The
+# search runs at every start, so the entry appears and goes with Windows.
+WINDOWS_MENU = """\
+# Written by Spirit OS Setup.
+if [ "$grub_platform" = "efi" ]; then
+  if search --no-floppy --file --set=spirit_windows /EFI/Microsoft/Boot/bootmgfw.efi; then
+    menuentry 'Windows' --class windows $menuentry_id_option 'windows' {
+      search --no-floppy --file --set=root /EFI/Microsoft/Boot/bootmgfw.efi
+      chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+    }
+    set timeout_style=menu
+    set timeout=5
+  fi
+fi
+"""
+
+
+def windows_menu(boot):
+    """Adds Windows to the boot menu (custom.cfg, read by the boot loader's own configuration)."""
+    mnt = pathlib.Path("/run/spirit/boot")
+    mnt.mkdir(parents=True, exist_ok=True)
+    run("mount", boot, str(mnt))
+    try:
+        grub = mnt / "grub2"
+        if not grub.is_dir():
+            raise RuntimeError("the boot loader configuration was not found")
+        (grub / "custom.cfg").write_text(WINDOWS_MENU)
+    finally:
+        run("umount", str(mnt))
