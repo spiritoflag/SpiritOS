@@ -35,7 +35,7 @@ class SiteController extends Controller
         abort_if($info === null, 404);
 
         if (filled($info['url'])) {
-            return redirect()->away($info['url']);
+            return $this->edgeCached(redirect()->away($info['url']));
         }
 
         $disk = config('spirit.download_disk');
@@ -48,6 +48,20 @@ class SiteController extends Controller
             ? $storage->temporaryUrl($info['file'], now()->addHours(config('spirit.download_link_hours')))
             : $storage->url($info['file']);
 
-        return redirect()->away($url);
+        return $this->edgeCached(redirect()->away($url));
+    }
+
+    /**
+     * Lets the edge hand out the same redirect for an hour (the signed link lives
+     * for hours), so a rush of downloads does not wake the app for each one.
+     * Browsers always ask again.
+     */
+    private function edgeCached(RedirectResponse $response): RedirectResponse
+    {
+        $response->setPublic();
+        $response->setMaxAge(0);
+        $response->setSharedMaxAge(min(3600, max(0, config('spirit.download_link_hours') - 1) * 3600));
+
+        return $response;
     }
 }

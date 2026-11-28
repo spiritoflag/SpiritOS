@@ -29,6 +29,18 @@ class SiteTest extends TestCase
             ->assertDontSee('Project News');
     }
 
+    public function test_pages_and_downloads_can_be_cached_at_the_edge(): void
+    {
+        config(['spirit.editions.nvidia.url' => 'https://downloads.example.test/SpiritOS-nvidia.iso']);
+
+        foreach (['/', '/docs/install', '/download/nvidia'] as $url) {
+            $response = $this->get($url);
+            $this->assertSame([], $response->headers->getCookies(), "$url sets a cookie");
+            $this->assertStringContainsString('public', $response->headers->get('Cache-Control'), $url);
+            $this->assertStringContainsString('s-maxage', $response->headers->get('Cache-Control'), $url);
+        }
+    }
+
     public function test_without_a_download_source_the_button_says_coming_soon(): void
     {
         config(['spirit.editions.amd.url' => null, 'spirit.download_disk' => null]);
