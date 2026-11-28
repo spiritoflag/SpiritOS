@@ -180,6 +180,8 @@ class Backend(QObject):
             except Exception as e:  # shown to the user
                 traceback.print_exc()
                 error = str(e)
+            if error.startswith("@"):  # a text of ours, in the user's language
+                error = self.t.get(error[1:], error)
             try:
                 found = disks.rows()
             except Exception as e:
@@ -207,6 +209,23 @@ class Backend(QObject):
     @pyqtSlot("QVariantMap", int, str)
     def createPartition(self, row, gib, fs):
         self._disk_job(None if DEMO else disks.create, *([] if DEMO else [row, gib, fs]))
+
+    @pyqtSlot("QVariantMap", result="QVariantMap")
+    def shrinkLimit(self, row):
+        """{gib: how much can be freed} or {error: why not}. Takes a moment: it reads the file system."""
+        if DEMO:
+            return {"gib": 120, "error": ""}
+        try:
+            return {"gib": int(disks.shrink_limit(row)), "error": ""}
+        except subprocess.CalledProcessError as e:
+            return {"gib": 0, "error": (e.output or str(e)).strip()[-300:]}
+        except Exception as e:
+            msg = str(e)
+            return {"gib": 0, "error": self.t.get(msg[1:], msg) if msg.startswith("@") else msg}
+
+    @pyqtSlot("QVariantMap", int)
+    def shrinkPartition(self, row, gib):
+        self._disk_job(None if DEMO else disks.shrink, *([] if DEMO else [row, gib]))
 
     # --- installation ---
     @pyqtProperty(int, notify=progressChanged)

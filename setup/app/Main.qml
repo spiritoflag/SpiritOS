@@ -310,6 +310,7 @@ ApplicationWindow {
                     Btn { primary: false; text: B.t.delPart; enabled: win.disk !== null && win.disk.delete; onClicked: ask.show("delete") }
                     Btn { primary: false; text: B.t.fmtPart; enabled: win.disk !== null && win.disk.format; onClicked: ask.show("format") }
                     Btn { primary: false; text: B.t.newPart; enabled: win.disk !== null && win.disk.create; onClicked: ask.show("create") }
+                    Btn { primary: false; text: B.t.shrinkPart; enabled: win.disk !== null && win.disk.shrink; onClicked: ask.show("shrink") }
                 }
                 Label {
                     color: B.diskError ? "#ff8a7d" : "#ffb95a"; wrapMode: Text.WordWrap; Layout.fillWidth: true
@@ -384,7 +385,15 @@ ApplicationWindow {
         property string what: ""
         property var row: null
         readonly property var types: ["ntfs", "exfat", "fat32", "ext4", "btrfs"]
-        function show(kind) { what = kind; row = win.disk; gib.text = ""; fsPick.currentIndex = 0; open(); }
+        property var limit: ({ gib: 0, error: "" })
+        function show(kind) {
+            what = kind; row = win.disk; gib.text = ""; fsPick.currentIndex = 0;
+            // Reading the file system takes a moment; the button is busy meanwhile.
+            limit = kind === "shrink" ? B.shrinkLimit(row) : { gib: 0, error: "" };
+            open();
+        }
+        readonly property bool shrinkOk: what !== "shrink" || (limit.error === "" && limit.gib >= 1
+            && parseInt(gib.text || "0") >= 1 && parseInt(gib.text || "0") <= limit.gib)
         anchors.centerIn: Overlay.overlay
         width: 520; padding: 26; modal: true; focus: true
         closePolicy: Popup.CloseOnEscape
@@ -392,21 +401,25 @@ ApplicationWindow {
         Overlay.modal: Rectangle { color: "#99000000" }
         contentItem: ColumnLayout {
             spacing: 14
-            Title { font.pixelSize: 20; text: ask.what === "delete" ? B.t.delPart : ask.what === "format" ? B.t.fmtPart : B.t.newPart }
+            Title { font.pixelSize: 20; text: ask.what === "delete" ? B.t.delPart : ask.what === "format" ? B.t.fmtPart : ask.what === "shrink" ? B.t.shrinkPart : B.t.newPart }
             Label { text: ask.row ? ask.row.name + "  (" + ask.row.size + ")" : ""; color: win.ink; Layout.fillWidth: true; wrapMode: Text.WordWrap }
             Label {
-                color: "#ffb95a"; Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: ask.what === "delete" ? B.t.delAsk : ask.what === "format" ? B.t.fmtAsk : B.t.newAsk
+                color: ask.what === "shrink" && ask.limit.error !== "" ? "#ff8a7d" : "#ffb95a"; Layout.fillWidth: true; wrapMode: Text.WordWrap
+                text: ask.what === "delete" ? B.t.delAsk : ask.what === "format" ? B.t.fmtAsk
+                    : ask.what === "shrink" ? (ask.limit.error !== "" ? ask.limit.error
+                        : ask.limit.gib < 1 ? B.t.shrinkFull : B.t.shrinkAsk.replace("%1", ask.limit.gib))
+                    : B.t.newAsk
             }
             Field {
                 id: gib
-                visible: ask.what === "create"; placeholderText: B.t.newSize
+                visible: ask.what === "create" || (ask.what === "shrink" && ask.limit.error === "" && ask.limit.gib >= 1)
+                placeholderText: ask.what === "shrink" ? B.t.shrinkSize.replace("%1", ask.limit.gib) : B.t.newSize
                 inputMethodHints: Qt.ImhDigitsOnly; validator: IntValidator { bottom: 1; top: 999999 }
             }
             Label { visible: fsPick.visible; text: B.t.diskType; color: win.dim }
             Pick {
                 id: fsPick
-                visible: ask.what !== "delete"
+                visible: ask.what === "format" || ask.what === "create"
                 model: [B.t.fsNtfs, B.t.fsExfat, B.t.fsFat32, B.t.fsExt4, B.t.fsBtrfs]
             }
             RowLayout {
@@ -414,11 +427,13 @@ ApplicationWindow {
                 Btn { primary: false; focus: true; text: B.t.cancel; onClicked: ask.close() }
                 Btn {
                     text: B.t.ok
+                    enabled: ask.shrinkOk
                     onClicked: {
                         const row = ask.row, n = parseInt(gib.text || "0"), fs = ask.types[Math.max(0, fsPick.currentIndex)];
                         ask.close();
                         if (ask.what === "delete") B.deletePartition(row);
                         else if (ask.what === "format") B.formatPartition(row, fs);
+                        else if (ask.what === "shrink") B.shrinkPartition(row, n);
                         else B.createPartition(row, n, fs);
                     }
                 }

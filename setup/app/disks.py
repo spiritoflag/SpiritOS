@@ -37,6 +37,7 @@ def _lsblk(path=None):
 
 
 NAMES = {"vfat": "FAT32", "exfat": "exFAT", "ext4": "ext4", "btrfs": "Btrfs", "crypto_LUKS": "LUKS"}
+SHRINK = ("ntfs", "ext4", "btrfs")  # file systems Setup can make smaller, keeping their files
 
 
 def _is_media(dev):
@@ -74,18 +75,18 @@ def rows():
         base = {"disk": d["path"], "diskName": f"Disk {n}", "model": model}
         out.append({**base, "kind": "disk", "start": 0, "bytes": d["size"], "name": f"Disk {n}" + (f"  –  {model}" if model else ""),
                     "type": "USB" if d.get("tran") == "usb" else d["path"], "number": 0, "label": "",
-                    "install": d["size"] >= MIN_INSTALL, "delete": False, "format": False, "create": False})
+                    "install": d["size"] >= MIN_INSTALL, "delete": False, "format": False, "create": False, "shrink": False})
         kids = {c.get("partn"): c for c in d.get("children", []) if c.get("type") == "part"}
         if ext is None:
             out.append({**base, "kind": "empty", "start": 0, "bytes": d["size"], "name": f"Disk {n} Unallocated Space",
                         "type": "", "number": 0, "label": "", "install": d["size"] >= MIN_INSTALL,
-                        "delete": False, "format": False, "create": True})
+                        "delete": False, "format": False, "create": True, "shrink": False})
         for number, start, length in ext or []:
             if number is None:
                 if length >= 8 * MIB:
                     out.append({**base, "kind": "free", "start": start, "bytes": length, "name": f"Disk {n} Unallocated Space",
                                 "type": "", "number": 0, "label": "", "install": gpt and length >= MIN_INSTALL,
-                                "delete": False, "format": False, "create": gpt})
+                                "delete": False, "format": False, "create": gpt, "shrink": False})
                 continue
             c = kids.get(number, {})
             esp = (c.get("parttype") or "").lower() == ESP
@@ -97,7 +98,8 @@ def rows():
                         "name": f"Disk {n} Partition {number}" + (f": {label}" if label else ""),
                         "type": f"{NAMES.get(fs, fs.upper())}, {kind}" if fs and not esp else kind, "number": number, "label": label,
                         "install": gpt and not used and not esp and length >= MIN_INSTALL,
-                        "delete": gpt and not used, "format": gpt and not used and not esp, "create": False})
+                        "delete": gpt and not used, "format": gpt and not used and not esp, "create": False,
+                        "shrink": gpt and not used and not esp and fs in SHRINK and length > MIN_INSTALL})
         n += 1
     for r in out:
         r["size"] = size(r["bytes"])
@@ -171,6 +173,90 @@ def format(row, fs="ntfs"):
     _make(path, fs, r["label"])
     run("sgdisk", "-t", f"{r['number']}:{TYPES[fs][0]}", r["disk"])
     settle(r["disk"])
+
+
+KEEP = 5 * 10**9  # left free inside a partition that is made smaller, for its files
+
+
+def _windows_says(out):
+    """ntfsresize refuses a volume Windows did not close: tell why, in the user's words."""
+    low = out.lower()
+    if "hibernat" in low or "fast restart" in low or "unclean" in low:
+        return "@shrinkWindows"
+    if "inconsistent" in low or "chkdsk" in low or "dirty" in low:
+        return "@shrinkCheck"
+    return out.strip()[-300:]
+
+
+def _min_bytes(path, fs):
+    """The smallest size the file system can take, with its files."""
+    if fs == "ntfs":
+        r = subprocess.run(["ntfsresize", "--info", "--no-progress-bar", path], capture_output=True, text=True,
+                           stdin=subprocess.DEVNULL)
+        m = re.search(r"resize at (\d+) bytes", r.stdout)
+        if r.returncode != 0 or not m:
+            raise RuntimeError(_windows_says(r.stdout + r.stderr))
+        return int(m[1])
+    if fs == "ext4":
+        block = int(re.search(r"Block size:\s*(\d+)", run("dumpe2fs", "-h", path))[1])
+        return int(re.search(r"minimum size of the filesystem:\s*(\d+)", run("resize2fs", "-P", path))[1]) * block
+    mnt = pathlib.Path("/run/spirit/shrink")
+    mnt.mkdir(parents=True, exist_ok=True)
+    run("mount", path, str(mnt))
+    try:
+        return int(run("btrfs", "inspect-internal", "min-dev-size", str(mnt)).split()[0])
+    finally:
+        run("umount", str(mnt))
+
+
+def shrink_limit(row):
+    """Whole GB that can be freed at the end of a partition, keeping its files and some room."""
+    r = current(row)
+    if not r["shrink"]:
+        raise RuntimeError("this partition cannot be made smaller")
+    path = partition_path(r["disk"], r["number"])
+    fs = run("lsblk", "-dno", "FSTYPE", path).strip()
+    return max(0, (r["bytes"] - _min_bytes(path, fs) - KEEP) // 2**30)
+
+
+def shrink(row, gib):
+    """Makes a partition smaller by gib GB, keeping its files: first the file
+    system, then the partition, whose start, type and identity stay the same."""
+    r = current(row)
+    if not r["shrink"] or gib < 1 or gib > shrink_limit(r):
+        raise RuntimeError("@shrinkTooMuch")
+    disk, path = r["disk"], partition_path(r["disk"], r["number"])
+    fs = run("lsblk", "-dno", "FSTYPE", path).strip()
+    ss = _sector(disk)
+    new = (r["bytes"] - gib * 2**30) // MIB * MIB
+    if fs == "ntfs":
+        test = subprocess.run(["ntfsresize", "--no-action", "--no-progress-bar", "-s", str(new), path],
+                              capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if test.returncode != 0:
+            raise RuntimeError(_windows_says(test.stdout + test.stderr))
+        run("ntfsresize", "--no-progress-bar", "-s", str(new), path, input="y\n")
+        # ntfsresize leaves the volume marked for a check; Linux would then only
+        # read it. The resize succeeded, so the mark goes.
+        run("ntfsfix", "-d", path)
+    elif fs == "ext4":
+        check = subprocess.run(["e2fsck", "-f", "-p", path], capture_output=True, text=True)
+        if check.returncode > 1:  # 1: small problems, fixed
+            raise RuntimeError("@shrinkCheck")
+        run("resize2fs", path, f"{new // 1024}K")
+    else:
+        mnt = pathlib.Path("/run/spirit/shrink")
+        mnt.mkdir(parents=True, exist_ok=True)
+        run("mount", path, str(mnt))
+        try:
+            run("btrfs", "filesystem", "resize", str(new), str(mnt))
+        finally:
+            run("umount", str(mnt))
+    # Only the size changes: sfdisk keeps the fields that are left empty.
+    run("sfdisk", "--no-reread", "-N", str(r["number"]), disk, input=f",{new // ss}\n")
+    settle(disk)
+    if not any(x["disk"] == disk and x["kind"] == "part" and x["number"] == r["number"] and x["start"] == r["start"]
+               and x["bytes"] == new for x in rows()):
+        raise RuntimeError("the partition did not take its new size")
 
 
 def _sector(disk):
