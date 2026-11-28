@@ -48,7 +48,7 @@ return [
         'discord' => env('SPIRIT_DISCORD_URL'),
         'forum' => env('SPIRIT_FORUM_URL'),
         'reddit' => env('SPIRIT_REDDIT_URL'),
-        'source' => env('SPIRIT_SOURCE_URL', 'https://github.com/cptcracksparrow/SpiritOS'),
+        'source' => env('SPIRIT_SOURCE_URL', 'https://github.com/spiritoflag/SpiritOS'),
     ],
 
 ];

@@ -35,7 +35,7 @@ app and automatic rebuilding on every new Bazzite release.
 - **In your language.** Choose one of 21 languages when you install; see the
   [FAQ](faq#languages) for what is translated.
 - **Free and open source.** Under the GPL 3.0; the code is on
-  [GitHub](https://github.com/cptcracksparrow/SpiritOS). See [Source code](source-code).
+  [GitHub](https://github.com/spiritoflag/SpiritOS). See [Source code](source-code).
 
 ## Editions
 

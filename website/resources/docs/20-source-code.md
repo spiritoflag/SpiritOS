@@ -10,7 +10,7 @@ desktop, the theme, the update service and the build scripts — are licensed
 under the **GNU General Public License, version 3 or later**. You may use,
 study, change and share them.
 
-**Source code: [github.com/cptcracksparrow/SpiritOS](https://github.com/cptcracksparrow/SpiritOS)**
+**Source code: [github.com/spiritoflag/SpiritOS](https://github.com/spiritoflag/SpiritOS)**
 — bug reports and contributions are welcome there.
 
 The complete source is also inside every installed Spirit OS, in

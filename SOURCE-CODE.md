@@ -7,7 +7,7 @@ everything in the Spirit OS images and installation media can be found.
 
 Everything Spirit OS adds — build scripts, Setup, Welcome, the theme, the
 desktop changes, the update service and tests — is in this repository
-([github.com/cptcracksparrow/SpiritOS](https://github.com/cptcracksparrow/SpiritOS)), under
+([github.com/spiritoflag/SpiritOS](https://github.com/spiritoflag/SpiritOS)), under
 the GNU General Public License, version 3 or later (see `LICENSE`).
 
 The same sources are also inside every installed system, in

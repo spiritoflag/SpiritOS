@@ -18,7 +18,7 @@ class SiteTest extends TestCase
             ->assertSee('https://bazzite.gg', false)
             ->assertSee('https://opencollective.com/bazzite-us', false)
             ->assertSee('https://opencollective.com/bazzite-eu', false)
-            ->assertSee('https://github.com/cptcracksparrow/SpiritOS', false)
+            ->assertSee('https://github.com/spiritoflag/SpiritOS', false)
             ->assertSee('Speaks your language')
             ->assertSee('Українська')
             ->assertDontSee('Our team')
