@@ -325,6 +325,16 @@
             @endforeach
         </div>
 
+        @if (filled(config('spirit.coffee')))
+            <div class="support glass">
+                <div>
+                    <h3>Enjoying Spirit OS?</h3>
+                    <p class="muted">It is free and made in spare time. A coffee helps keep it going.</p>
+                </div>
+                @include('partials.coffee', ['size' => 'btn-lg'])
+            </div>
+        @endif
+
         <p class="small muted center">
             Already using Spirit OS? It updates itself. See <a href="{{ route('docs', 'updates') }}">Updates</a>.
             Needs a 64-bit computer with UEFI, 8 GB of memory and 64 GB of disk space.

@@ -51,4 +51,10 @@ return [
         'source' => env('SPIRIT_SOURCE_URL', 'https://github.com/spiritoflag/SpiritOS'),
     ],
 
+    /*
+    | "Buy me a coffee" page for supporting Spirit OS. Empty hides the buttons.
+    */
+
+    'coffee' => env('SPIRIT_COFFEE_URL', 'https://buymeacoffee.com/spiritoflaf'),
+
 ];
