@@ -26,6 +26,7 @@
             <a href="{{ route('home') }}#features">Features</a>
             <a href="{{ route('home') }}#community">Community &amp; Docs</a>
             <a href="{{ route('docs') }}" @class(['active' => request()->routeIs('docs')])>Documentation</a>
+            <a href="{{ route('forum') }}" @class(['active' => request()->routeIs('forum*', 'login', 'register')])>Forum</a>
             @include('partials.coffee', ['size' => 'btn-sm'])
             <a class="btn btn-primary btn-sm" href="{{ route('home') }}#download">Download</a>
         </nav>

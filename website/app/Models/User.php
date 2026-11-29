@@ -27,6 +27,19 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'banned_at' => 'datetime',
         ];
+    }
+
+    public function isBanned(): bool
+    {
+        return $this->banned_at !== null;
+    }
+
+    /** Moderators can edit, delete, pin and lock anything; the owner only edits and deletes their own. */
+    public function canModify(ForumPost|ForumThread $item): bool
+    {
+        return $this->is_admin || (! $this->isBanned() && $item->user_id === $this->id);
     }
 }

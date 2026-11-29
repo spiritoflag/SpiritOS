@@ -243,8 +243,9 @@
         </div>
 
         @if ($community)
-            <p class="center muted community-note">Spirit OS is free and open source. Report problems, follow the work or help build it:</p>
+            <p class="center muted community-note">Spirit OS is free and open source. Ask questions, share your opinion, report problems or help build it:</p>
             <div class="pills">
+                <a class="btn btn-primary" href="{{ route('forum') }}">Community forum</a>
                 @foreach (['discord' => 'Discord', 'forum' => 'Forum', 'reddit' => 'Reddit', 'source' => 'Source code'] as $key => $label)
                     @isset($community[$key])
                         <a class="btn btn-ghost" href="{{ $community[$key] }}" rel="noopener">{{ $label }}</a>

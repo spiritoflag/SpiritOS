@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ForumController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +12,36 @@ Route::middleware('cache.headers:public;max_age=300;s_maxage=86400;etag')->group
     Route::get('/docs/{slug?}', [SiteController::class, 'docs'])
         ->where('slug', '[a-z0-9-]+')
         ->name('docs');
+});
+
+// Forum and accounts: the only pages with sessions and cookies (see bootstrap/app.php).
+Route::middleware('forum')->group(function () {
+    Route::get('/forum', [ForumController::class, 'index'])->name('forum');
+    Route::get('/forum/c/{category}', [ForumController::class, 'category'])->where('category', '[a-z0-9-]+')->name('forum.category');
+    Route::get('/forum/t/{thread}/{slug?}', [ForumController::class, 'thread'])->whereNumber('thread')->name('forum.thread');
+
+    Route::middleware('guest')->group(function () {
+        Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+        Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,60');
+    });
+
+    Route::middleware('auth')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+        Route::get('/forum/new', [ForumController::class, 'create'])->name('forum.create');
+        Route::middleware('throttle:forum-posts')->group(function () {
+            Route::post('/forum', [ForumController::class, 'store'])->name('forum.store');
+            Route::post('/forum/t/{thread}/reply', [ForumController::class, 'reply'])->name('forum.reply');
+        });
+        Route::get('/forum/p/{post}/edit', [ForumController::class, 'edit'])->name('forum.post.edit');
+        Route::put('/forum/p/{post}', [ForumController::class, 'update'])->name('forum.post.update');
+        Route::delete('/forum/p/{post}', [ForumController::class, 'destroyPost'])->name('forum.post.destroy');
+        Route::delete('/forum/t/{thread}', [ForumController::class, 'destroyThread'])->name('forum.thread.destroy');
+        Route::post('/forum/t/{thread}/{flag}', [ForumController::class, 'toggle'])->whereIn('flag', ['pinned', 'locked'])->name('forum.thread.toggle');
+        Route::post('/forum/u/{user}/ban', [ForumController::class, 'ban'])->name('forum.user.ban');
+    });
 });
 
 // Downloads: the controller marks the redirect cacheable at the edge.
