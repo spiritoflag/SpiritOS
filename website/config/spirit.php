@@ -41,6 +41,13 @@ return [
     ],
 
     /*
+    | JSON file {"downloads": N} kept up to date on the server by ~/stats/collect.sh.
+    | Empty or missing: no download counter on the site.
+    */
+
+    'stats_file' => env('SPIRIT_STATS_FILE'),
+
+    /*
     | Community links. Empty ones are not shown.
     */
 

@@ -66,6 +66,21 @@ class SiteTest extends TestCase
         $this->get('/download/nvidia')->assertNotFound();
     }
 
+    public function test_download_counter_shows_only_with_a_count(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'stats');
+        config(['spirit.stats_file' => $file]);
+
+        file_put_contents($file, '{"downloads": 0}');
+        $this->get('/')->assertOk()->assertDontSee('total downloads');
+
+        file_put_contents($file, '{"downloads": 1234, "updated": "2026-11-30T22:00:00Z"}');
+        $this->get('/')->assertOk()->assertSee('<strong>1,234</strong> total downloads', false);
+
+        unlink($file);
+        $this->get('/')->assertOk()->assertDontSee('total downloads');
+    }
+
     public function test_unknown_edition_is_not_found(): void
     {
         $this->get('/download/windows')->assertNotFound();

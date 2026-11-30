@@ -14,7 +14,21 @@ class SiteController extends Controller
         return view('home', [
             'editions' => config('spirit.editions'),
             'community' => array_filter(config('spirit.community')),
+            'downloads' => $this->downloads(),
         ]);
+    }
+
+    /** Total finished downloads, or null when there is no count yet (nothing is shown then). */
+    private function downloads(): ?int
+    {
+        $file = config('spirit.stats_file');
+        if (blank($file) || ! is_readable($file)) {
+            return null;
+        }
+
+        $count = json_decode((string) file_get_contents($file), true)['downloads'] ?? null;
+
+        return is_int($count) && $count > 0 ? $count : null;
     }
 
     public function docs(Docs $docs, ?string $slug = null): View|RedirectResponse

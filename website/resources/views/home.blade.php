@@ -278,6 +278,9 @@
             <p class="kicker">Download</p>
             <h2>Get Spirit OS</h2>
             <p class="lead-sm">Free and open source. Version {{ config('spirit.version') }}, based on {{ config('spirit.base') }}.</p>
+            @if ($downloads)
+                <p class="downloads-count"><strong>{{ number_format($downloads) }}</strong> total downloads</p>
+            @endif
         </div>
 
         <div class="picker glass">
