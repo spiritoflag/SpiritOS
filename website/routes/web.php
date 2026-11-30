@@ -25,15 +25,26 @@ Route::middleware('forum')->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
         Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
         Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,60');
+        Route::get('/forgot-password', [AuthController::class, 'showForgot'])->name('password.request');
+        Route::post('/forgot-password', [AuthController::class, 'sendReset'])->middleware('throttle:5,10')->name('password.email');
+        Route::get('/reset-password/{token}', [AuthController::class, 'showReset'])->name('password.reset');
+        Route::post('/reset-password', [AuthController::class, 'reset'])->middleware('throttle:10,10')->name('password.update');
     });
 
     Route::middleware('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-        Route::get('/forum/new', [ForumController::class, 'create'])->name('forum.create');
-        Route::middleware('throttle:forum-posts')->group(function () {
-            Route::post('/forum', [ForumController::class, 'store'])->name('forum.store');
-            Route::post('/forum/t/{thread}/reply', [ForumController::class, 'reply'])->name('forum.reply');
+        Route::get('/email/verify', [AuthController::class, 'verifyNotice'])->name('verification.notice');
+        Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verify'])->middleware(['signed', 'throttle:10,1'])->name('verification.verify');
+        Route::post('/email/verify', [AuthController::class, 'resendVerification'])->middleware('throttle:3,10')->name('verification.send');
+
+        // Starting threads and replying needs a confirmed email.
+        Route::middleware('verified')->group(function () {
+            Route::get('/forum/new', [ForumController::class, 'create'])->name('forum.create');
+            Route::middleware('throttle:forum-posts')->group(function () {
+                Route::post('/forum', [ForumController::class, 'store'])->name('forum.store');
+                Route::post('/forum/t/{thread}/reply', [ForumController::class, 'reply'])->name('forum.reply');
+            });
         });
         Route::get('/forum/p/{post}/edit', [ForumController::class, 'edit'])->name('forum.post.edit');
         Route::put('/forum/p/{post}', [ForumController::class, 'update'])->name('forum.post.update');

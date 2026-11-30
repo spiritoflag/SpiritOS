@@ -31,5 +31,8 @@
 @auth
     @if (auth()->user()->isBanned())
         <p class="notice notice-warn">A moderator has stopped your account from posting. You can still read the forum.</p>
+    @elseif (! auth()->user()->hasVerifiedEmail())
+        <p class="notice notice-warn">Confirm your email to start threads and reply: open the link we sent you.
+            <a href="{{ route('verification.notice') }}">Send it again</a></p>
     @endif
 @endauth

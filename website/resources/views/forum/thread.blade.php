@@ -79,6 +79,8 @@
                 <p class="muted">This thread is locked. No new replies.</p>
             @elseif ($me->isBanned())
                 <p class="muted">Your account can no longer post.</p>
+            @elseif (! $me->hasVerifiedEmail())
+                <p class="muted">Confirm your email to reply: open the link we sent you, or <a href="{{ route('verification.notice') }}">send it again</a>.</p>
             @else
                 <h2>Reply</h2>
                 <form method="post" action="{{ route('forum.reply', $thread) }}">

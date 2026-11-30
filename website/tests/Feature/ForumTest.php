@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Models\ForumPost;
 use App\Models\ForumThread;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class ForumTest extends TestCase
@@ -43,13 +46,62 @@ class ForumTest extends TestCase
         $this->post('/register', $form + ['started' => Crypt::encryptString((string) (now()->timestamp - 10)), 'website' => 'x'])->assertSessionHasErrors('name');
         $this->assertGuest();
 
-        $this->post('/register', $form + ['started' => Crypt::encryptString((string) (now()->timestamp - 10))])->assertRedirect('/forum');
+        Notification::fake();
+        $this->post('/register', $form + ['started' => Crypt::encryptString((string) (now()->timestamp - 10))])->assertRedirect('/email/verify');
         $this->assertAuthenticated();
-        $this->assertFalse(User::first()->is_admin);
+        $user = User::first();
+        $this->assertFalse($user->is_admin);
+        $this->assertFalse($user->hasVerifiedEmail());
+
+        // Until the email is confirmed: reading yes, posting no.
+        $this->get('/forum')->assertOk()->assertSee('Confirm your email');
+        $this->get('/forum/new')->assertRedirect('/email/verify');
+        $this->post('/forum', ['category' => 'general', 'title' => 'Hello there', 'body' => 'hi there'])->assertRedirect('/email/verify');
+
+        $link = null;
+        Notification::assertSentTo($user, VerifyEmail::class, function (VerifyEmail $n) use ($user, &$link) {
+            $link = $n->toMail($user)->actionUrl;
+
+            return true;
+        });
+        // Back to where they wanted to go before being asked to confirm.
+        $this->get($link)->assertRedirect('/forum/new');
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        $this->get('/forum/new')->assertOk();
 
         auth()->logout();
         $this->post('/login', ['email' => 'g1@example.test', 'password' => 'wrong'])->assertSessionHasErrors('email');
         $this->post('/login', ['email' => 'g1@example.test', 'password' => 'secret123'])->assertRedirect('/forum');
+    }
+
+    public function test_forgotten_password_can_be_reset_by_email(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'p@example.test', 'email_verified_at' => null]);
+
+        $this->get('/login')->assertSee('Forgot your password?');
+        $this->get('/forgot-password')->assertOk();
+
+        // Unknown emails get the same answer and no mail.
+        $this->post('/forgot-password', ['email' => 'nobody@example.test'])->assertSessionHas('status');
+        $this->post('/forgot-password', ['email' => 'p@example.test'])->assertSessionHas('status');
+
+        $token = null;
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $n) use (&$token) {
+            $token = $n->token;
+
+            return true;
+        });
+        Notification::assertSentTimes(ResetPassword::class, 1);
+
+        $this->get("/reset-password/$token?email=p@example.test")->assertOk()->assertSee('p@example.test');
+        $this->post('/reset-password', ['token' => 'wrong', 'email' => 'p@example.test', 'password' => 'newpass123', 'password_confirmation' => 'newpass123'])
+            ->assertSessionHasErrors('email');
+        $this->post('/reset-password', ['token' => $token, 'email' => 'p@example.test', 'password' => 'newpass123', 'password_confirmation' => 'newpass123'])
+            ->assertRedirect('/login');
+
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        $this->post('/login', ['email' => 'p@example.test', 'password' => 'newpass123'])->assertRedirect('/forum');
     }
 
     public function test_posting_replying_and_counts(): void
