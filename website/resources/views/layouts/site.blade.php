@@ -63,6 +63,9 @@
             <a href="{{ route('docs', 'terminal-commands') }}">Terminal commands</a>
             <a href="{{ route('docs', 'troubleshooting') }}">Troubleshooting</a>
             <a href="{{ route('docs', 'faq') }}">FAQ</a>
+            <a href="{{ route('forum') }}">Forum</a>
+            <a href="{{ route('docs', 'help') }}">Report a bug</a>
+            <a href="{{ route('docs', 'release-notes') }}">Release notes</a>
             <a href="{{ config('spirit.community.source') ?: route('docs', 'source-code') }}">Source code</a>
         </div>
         <div>

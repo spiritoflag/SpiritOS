@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help
+    url: https://spirit-os.org/forum
+    about: Ask how to do something, or get help with games and hardware, in the Spirit OS forum.
+  - name: Documentation
+    url: https://spirit-os.org/docs
+    about: Installing, dual boot, Windows programs, troubleshooting and more.

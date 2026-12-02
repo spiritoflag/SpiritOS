@@ -71,5 +71,7 @@ ujust device-info     # information about your computer
 bootc status          # your Spirit OS version
 ```
 
-Report Spirit OS problems to **us**, not to the Bazzite team: Bazzite does not
-support systems built on top of it.
+Then ask in the [forum](https://spirit-os.org/forum) or report the bug on
+GitHub; see [Get help and report bugs](help). Report Spirit OS problems to
+**us**, not to the Bazzite team: Bazzite does not support systems built on top
+of it.

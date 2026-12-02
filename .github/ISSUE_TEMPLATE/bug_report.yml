@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in Spirit OS does not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! For questions ("how do I…?") please use the [forum](https://spirit-os.org/forum) instead.
+        Report Spirit OS problems here, not to the Bazzite team.
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - AMD / Intel
+        - NVIDIA
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options:
+        - Installer (Setup)
+        - Desktop or theme
+        - Windows programs (.exe)
+        - Games or Steam
+        - Drives (C:, D:)
+        - Welcome app
+        - Updates
+        - Hardware or drivers
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: Spirit OS version
+      description: Output of `bootc status` in the terminal. If the problem is in the installer, say which ISO you downloaded and when.
+      render: text
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Computer
+      description: Output of `ujust device-info`, or at least processor, graphics card and laptop/desktop.
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: For start-up or system problems, the links printed by `ujust get-logs`.
